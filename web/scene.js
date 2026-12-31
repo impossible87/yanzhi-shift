@@ -22,6 +22,29 @@ async function mount(){
     const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);
   }
   const draw=()=>renderer.render(scene,cam);
+  const parts=group.children.map((obj,i)=>{
+    const key=i<3?'0':i%2===0?'1':'2';
+    const meshes=[];
+    obj.traverse(o=>{
+      if(!o.isMesh)return;
+      const original=o.material;
+      const highlight=original.clone();
+      highlight.emissive.setHex(0x16666c);
+      meshes.push({o,original,highlight});
+    });
+    return {key,meshes};
+  });
+  function focus(){
+    const target=document.body.dataset.view==='mine'
+      ? document.querySelector('#parts [aria-pressed="true"]').dataset.part : null;
+    for(const {key,meshes} of parts){
+      for(const {o,original,highlight} of meshes)o.material=key===target?highlight:original;
+    }
+    draw();
+  }
+  document.querySelector('#parts').addEventListener('click',focus);
+  window.addEventListener('hashchange',focus);
+  focus();
   cam.position.set(6,4.5,-11);
   const controls=new OrbitControls(cam,canvas);
   controls.enablePan=false;controls.enableZoom=false;controls.minPolarAngle=.22;controls.maxPolarAngle=1.64;
@@ -39,8 +62,11 @@ async function mount(){
   canvas.addEventListener('webglcontextlost',()=>host.classList.remove('ready'));
   window.addEventListener('pagehide',e=>{
     if(e.persisted)return;
+    window.removeEventListener('hashchange',focus);
+    document.querySelector('#parts').removeEventListener('click',focus);
+    parts.forEach(p=>p.meshes.forEach(({original,highlight})=>{original.dispose();highlight.dispose()}));
     controls.dispose();ro.disconnect();renderer.dispose();
-    group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
+    group.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});
   },{once:true});
 }
 if(location.protocol!=='file:')mount().catch(()=>document.querySelector('#rig').classList.remove('ready'));

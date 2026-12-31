@@ -10,8 +10,11 @@ from urllib.parse import urlsplit
 import httpx
 from tools_yz import ROOT, SCHEMAS, TOOLS, generate_report, library
 
-STATIC = {"index.html", "dashboard.js", "comparison.js", "results.js", "shap.js",
-          "app.js", "style.css", "mine.js", "equipment.glb", "rig.webp", "lab.html", "test.csv"}
+WEB = {"index.html", "dashboard.js", "pages.css", "routes.js",
+          "app.js", "style.css", "mine.js", "equipment.glb", "rig.webp", "lab.html"}
+STATIC = {n: ROOT / "web" / n for n in WEB}
+for n in ("results.js", "comparison.js", "shap.js", "test.csv"):
+    STATIC["data/" + n] = ROOT / "data" / n
 LOCAL = {"localhost", "127.0.0.1", "::1"}
 PROMPT = """你是岩知矿震历史回测助理。只分析 UCI 266，区分模型分数、下一班标签和特征异常。
 只引用给定的工具结果，列出具体样本号或工具名。优先简短中文。不要推断时间、地点、事故因果或提出现场操作指令。
@@ -125,10 +128,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         name = urlsplit(self.path).path[1:] or "index.html"
-        if not self.valid() or name not in STATIC or not (ROOT/name).is_file():
+        if not self.valid() or name not in STATIC or not STATIC[name].is_file():
             return self.reply({}, status=404)
         mime = "text/javascript" if name.endswith(".js") else mimetypes.guess_type(name)[0]
-        self.reply((ROOT/name).read_bytes(), mime or "application/octet-stream")
+        self.reply(STATIC[name].read_bytes(), mime or "application/octet-stream")
 
     def do_POST(self):
         if (not self.valid() or self.headers.get("Origin") != "http://"+self.headers["Host"]

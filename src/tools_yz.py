@@ -9,9 +9,9 @@ from typing import Literal
 from pydantic import ConfigDict, TypeAdapter, validate_call
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-ROOT = Path(__file__).resolve().parent
-DATA = json.loads((ROOT / "results.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";"))
-SHAP = json.loads((ROOT / "shap.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";"))
+ROOT = Path(__file__).resolve().parents[1]
+DATA = json.loads((ROOT / "data/results.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";"))
+SHAP = json.loads((ROOT / "data/shap.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";"))
 INDEX = {r["id"]: r for r in DATA["rows"]}
 TOOLS = {}
 SCHEMAS = []
@@ -78,7 +78,7 @@ def evaluate_threshold(model: Model = 2, threshold: float | None = None) -> dict
 @tool
 def compare_models() -> list:
     """比较三种模型的固定验证阈值、留出测试表现与五折多源对照 AP。"""
-    means = json.loads((ROOT/"comparison.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";"))
+    means = json.loads((ROOT/"data/comparison.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";"))
     return [dict(name=m["name"], threshold=m["threshold"], test=m["test"],
                  five_fold_ap=means[m["name"]]) for m in DATA["models"]]
 
@@ -109,7 +109,7 @@ def library():
 @lru_cache(maxsize=1)
 def _build_index():
     docs = []
-    for name in ("guide.md", "README.md"):
+    for name in ("docs/guide.md", "docs/experiments.md", "README.md"):
         docs.extend(chunks(name, (ROOT/name).read_text(encoding="utf-8-sig")))
     for path in sorted((ROOT/"knowledge").glob("*")):
         if not path.is_file() or path.is_symlink() or path.stat().st_size > 20_000_000:

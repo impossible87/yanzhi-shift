@@ -35,7 +35,7 @@ td,th{padding:8px;text-align:right;border-bottom:1px solid var(--line)}td:first-
 @media(max-width:930px){.grid,.pair{grid-template-columns:1fr}.controls label{margin-left:0}#matrix{gap:2px}header span{display:none}}
 @media(max-width:620px){body{font-size:13px}main,header{width:94%}section{padding:14px}.stats{grid-template-columns:1fr 1fr;row-gap:12px}.stats div:nth-child(3){padding:0;border:none}.stats b{font-size:25px}h1{font-size:23px}.row{gap:8px}header b{font-size:17px}button,select{padding:6px 8px}#matrix{grid-template-columns:repeat(24,1fr)}.legend{gap:7px}.controls{gap:7px}.bar{grid-template-columns:115px 1fr 43px}.intro{margin:20px 0 14px}input{width:32%}.stats div{padding-left:12px}}
 </style>
-<nav><header><b><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 20 12 4l6 9 4-6 9 13M2 24h9l3-7 3 9 3-5h10"/></svg>岩知 · 矿震回测</b><a href="index.html">← 分析工作台</a><a href="https://doi.org/10.24432/C5W902">UCI 数据来源 ↗</a></header></nav>
+<nav><header><b><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 20 12 4l6 9 4-6 9 13M2 24h9l3-7 3 9 3-5h10"/></svg>岩知 · 矿震回测</b><a href="index.html#analysis">← 分析工作台</a><a href="https://doi.org/10.24432/C5W902">UCI 数据来源 ↗</a></header></nav>
 <main>
 <div class="row intro"><div><h1>下一班会发生高能矿震吗？</h1><p>波兰煤矿 · 两个长壁工作面 · 2,584 条记录 · 170 个正例。以下仅展示留出测试集。</p></div><span class="tag">历史回测 · 不用于现场决策</span></div>
 <section>
@@ -56,4 +56,4 @@ td,th{padding:8px;text-align:right;border-bottom:1px solid var(--line)}td:first-
 </section>
 <footer>孤立森林以训练集异常分数的第 95 百分位为界，描述特征罕见程度。风险分数未经概率校准。数据无可靠时间戳，采用相同输入分组随机拆分，不能推断真实提前量。<br>数据来源：Sikora &amp; Wrobel (2010), seismic-bumps · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 原始特征经模型计算并附加分数。</footer>
 </main>
-<script src="results.js"></script><script src="comparison.js"></script><script src="dashboard.js"></script></html>
+<script src="../data/results.js"></script><script src="../data/comparison.js"></script><script src="dashboard.js"></script></html>

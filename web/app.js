@@ -31,6 +31,8 @@ function metrics(group,values){
 }
 function render(){
   const s=sample['score'+model],delta=s-threshold;
+  $('summary').textContent=$('caseText').textContent=summary();
+  $('caseTitle').textContent='班次 #'+sample.id;
   $('selected').textContent='#'+sample.id;
   $('shift').textContent=(sample.shift==='W'?'采煤班':'准备班')+'  #'+sample.id;
   $('score').textContent=s.toFixed(4);

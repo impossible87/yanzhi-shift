@@ -32,7 +32,7 @@ class Tools(unittest.TestCase):
 
     def test_transport(self):
         async def exercise():
-            cfg = StdioServerParameters(command=sys.executable,args=[str(yz.ROOT/"tools_yz.py")])
+            cfg = StdioServerParameters(command=sys.executable,args=[str(yz.ROOT/"src/tools_yz.py")])
             async with stdio_client(cfg) as streams:
                 async with ClientSession(*streams) as session:
                     await session.initialize()
