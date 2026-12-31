@@ -4,6 +4,9 @@ screened.csv
 *.pyc
 local/
 knowledge/
+!docs/knowledge/
+docs/knowledge/*
+!docs/knowledge/*.md
 .env*
 *.log
 node_modules/

@@ -4,29 +4,38 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>岩知 · 矿山安全分析工作台</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="pages.css"></head>
+<link rel="stylesheet" href="pages.css"><link rel="stylesheet" href="answers.css"></head>
 <body data-view="home">
 <header><div class="wrap nav">
-<a class="brand" href="#home"><h1><svg viewBox="0 0 40 36" width="38" height="34" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.6"><path d="M2 25 16 4l6 9 5-7 11 19M2 30h10l5-12 5 14 5-8h10"/></svg>岩知 <small>YANZHI</small></h1></a>
+<a class="brand" href="#home"><h1><svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><path d="M1 23 13 4h8L9 23zM12 23 23 6l12 17h-9l-3-5-3 5zM1 26h34l-4 6H5z"/></svg>岩知 <small>YANZHI</small></h1></a>
 <nav><a href="#home">首页</a><a href="#analysis">科研分析</a><a href="#mine">三维矿山</a><a href="#agent">AI 智能体</a></nav>
 <button class="plain" id="settings"><svg viewBox="0 0 24 24"><path d="M3 6h8m5 0h5M3 18h4m5 0h9M3 12h12m5 0h1"/><circle cx="13.5" cy="6" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/></svg>模型配置</button>
 </div></header>
 <main class="wrap">
 <div id="landing" class="page">
 <div class="stage">
-<svg id="terrain" aria-hidden="true" viewBox="0 0 1400 620" preserveAspectRatio="none"></svg>
+<div class="landscape" aria-hidden="true"><div class="peak"><i></i><i></i><i></i></div></div>
 <div class="lead">
-<div class="kicker">YANZHI　 /　 SEISMIC RESEARCH</div>
-<h2>岩知<span>矿震风险分析平台</span></h2>
-<p>从煤矿历史班次中识别高能矿震风险，<br>对比模型判断，追溯每一次误报与漏报。</p>
-<a class="cta" href="#analysis">开始分析 <span>→</span></a></div>
-<div class="minecopy"><div class="kicker">3D　 /　 LONGWALL</div><h2>综采工作面</h2><p id="hint">设备结构示意</p>
-<div id="parts"><button data-part="0">双滚筒采煤机</button><button data-part="1">液压支架</button><button data-part="2">刮板输送机</button></div><p id="partInfo"></p></div>
-<div id="rig"><img src="rig.webp" alt="双滚筒采煤机与液压支架示意"><canvas aria-label="三维教学模型，拖动旋转"></canvas><button id="homeView">复位 ↺</button></div>
-<div class="caption">FIG. 01　 /　综采工作面 · 设备示意</div>
+<div class="kicker">MINE SEISMIC ANALYSIS</div>
+<h2>矿震风险<br>分析平台<span>.</span></h2>
+<p>从历史班次追溯一次漏报，<br>比较模型判断与预警阈值的影响。</p>
+<div class="links"><a class="cta" href="#analysis">开始分析 <span>→</span></a><a href="#mine">探索三维矿山 ↗</a></div></div>
+<div class="minecopy"><div class="kicker">EQUIPMENT　/　01</div><h2>综采工作面</h2>
+<div id="parts" aria-label="选择部件"><button data-part="0">采煤机机身</button><button data-part="1">液压支架</button><button data-part="2">刮板输送机</button><button data-part="3">截割滚筒</button></div><p id="partInfo"></p></div>
+<div id="rig"><img src="rig.webp" alt="双滚筒采煤机与液压支架示意"><canvas aria-label="三维教学模型，拖动旋转"></canvas>
+<div id="pins" aria-hidden="true"></div></div>
+<div class="caption">地形示意</div>
+<div id="trial">
+  <div class="row"><strong>班次 #1738</strong><span>XGBoost · 阈值试算</span></div>
+  <div class="trialOptions" aria-label="试算阈值"><button data-trial="0.26">0.26　验证阈值</button><button data-trial="0.25">0.25　降低 0.01</button></div>
+  <div id="outcome" aria-live="polite"></div>
+  <button id="trialGo">带入科研分析 <span>→</span></button>
 </div>
-<div class="portals"><a href="#analysis"><svg viewBox="0 0 24 24"><path d="M3 20V4M3 20H22M6 15L10 9L14 12L21 4M16 4H21V9"/></svg><div><b>科研分析</b><p>对比模型表现，检验筛查阈值</p></div><span>↗</span></a><a href="#mine"><svg viewBox="0 0 24 24"><path d="M12 2L22 8V17L12 22L2 17V8ZM2 8L12 13L22 8M12 13V22M7 5L17 10"/></svg><div><b>三维矿山</b><p>旋转查看工作面设备结构</p></div><span>↗</span></a><a href="#agent"><svg viewBox="0 0 24 24"><path d="M2 12H5L8 5L12 21L16 3L19 12H22"/></svg><div><b>AI 智能体</b><p>复核预测依据，检索相关文献</p></div><span>↗</span></a></div></div><div id="desk" class="page">
-<div class="intro row"><div><p class="eyebrow">SEISMIC MONITORING  /  UCI 266</p><h2 id="deskTitle">科研分析</h2></div>
+<div class="viewer"><p id="hint" role="status">设备预览</p>
+<div class="rigTools"><button id="explode">拆解演示</button><input type="range" id="spread" aria-label="部件分离程度" min="0" max="100" value="0"><output for="spread" id="amount">0%</output><button id="isolate" aria-pressed="false">单独查看</button><button id="homeView">复位 ↺</button></div></div>
+</div>
+<div class="portals"><a href="#analysis"><svg viewBox="0 0 24 24"><path d="M3 20V4M3 20H22M6 15L10 9L14 12L21 4M16 4H21V9"/></svg><div><b>科研分析</b><p>对比模型表现，检验筛查阈值</p></div><span>↗</span></a><a href="#mine"><svg viewBox="0 0 24 24"><path d="M12 2L22 8V17L12 22L2 17V8ZM2 8L12 13L22 8M12 13V22M7 5L17 10"/></svg><div><b>三维矿山</b><p>拆解设备，查看部件装配关系</p></div><span>↗</span></a><a href="#agent"><svg viewBox="0 0 24 24"><path d="M2 12H5L8 5L12 21L16 3L19 12H22"/></svg><div><b>AI 智能体</b><p>复核预测依据，检索相关文献</p></div><span>↗</span></a></div></div><div id="desk" class="page">
+<div class="intro row"><div><p class="eyebrow">SEISMIC DATA　/　UCI 266</p><h2 id="deskTitle">科研分析</h2></div>
 <div class="actions"><a href="lab.html" target="_blank" rel="noopener">模型回测 ↗</a><button id="selectCase">选择班次 <b id="selected"></b> ⌄</button><button id="report" class="solid"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出报告</button></div></div>
 <div class="layout">
 <div class="left">
@@ -34,7 +43,7 @@
 <div class="heroText"><div class="eyebrow">长壁工作面　 /　<span id="shift"></span></div>
 <div class="value"><b id="score"></b><span id="verdict"></span></div>
 <div id="difference"></div><p id="truth"></p></div>
-<div class="caseSummary"><div class="eyebrow">班次复核</div><p id="summary"></p><a href="#agent">向岩知助手提问 →</a></div></section>
+<div class="caseSummary"><div class="eyebrow">模型分数　/　当前班次</div><div id="scores"></div><a href="#agent">向岩知助手提问 →</a></div></section>
 <section class="metrics" id="facts"></section>
 <section class="panel">
 <div class="row"><h3>风险分布</h3><select id="model" aria-label="分类模型"><option value="2">XGBoost</option><option value="1">随机森林</option><option value="0">逻辑回归</option></select></div>
@@ -43,6 +52,7 @@
 <div class="axis"><span>0</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span></div>
 <div class="range"><label for="threshold">筛查阈值 <b id="th"></b></label><input id="threshold" type="range" min="0" max="100"><button id="reset">重置</button></div>
 <div class="stats" id="stats"></div>
+<div class="trialDelta"><div id="tradeoff" aria-live="polite"></div><div><button id="down" aria-label="降低阈值 0.01">−</button><button id="up" aria-label="提高阈值 0.01">＋</button></div></div>
 </section>
 <section class="panel" id="explanation">
 <div class="row"><h3>单条预测解释</h3><span class="pill">XGBoost · TreeSHAP</span></div>
@@ -51,31 +61,35 @@
 </section>
 </div>
 </div>
-<div class="agentGrid"><div class="rail"><div class="eyebrow">当前记录</div><h3 id="caseTitle"></h3><p id="caseText"></p><a href="#analysis">查看模型与阈值 →</a><hr><button id="kb">检索本地知识库</button><p>可检索项目手册、实验说明及本地论文，查看原文片段与出处。</p></div><aside>
-<div class="agentTop row"><h3><span class="spark">✦</span> 岩知助手</h3><button id="clear">新对话 ＋</button></div>
-<div class="context row"><span id="ctx"></span><button id="configure"></button></div>
+<div class="agentGrid"><div class="rail"><div class="eyebrow">当前班次</div><h3 id="caseTitle"></h3><dl id="caseText"></dl><a href="#analysis">返回模型分析 ↗</a><hr><button id="kb"><svg viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>本地知识库 <span>↗</span></button></div><aside>
+<div class="agentTop row"><button id="configure"></button><span id="ctx"></span><button id="clear">＋ 新对话</button></div>
+<div id="welcome"><svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><path d="M1 23 13 4h8L9 23zM12 23 23 6l12 17h-9l-3-5-3 5zM1 26h34l-4 6H5z"/></svg><h3>想从哪里开始复核？</h3><p id="opening"></p></div>
 <div id="chat" role="log" aria-live="polite"></div>
-<div class="composer"><div id="suggestions"></div><form id="ask"><textarea id="question" aria-label="分析问题" maxlength="1600" placeholder="输入问题，或选上方任务…" rows="3"></textarea>
-<div class="row"><small id="state"></small><button id="send" class="solid" type="submit">发送 ↑</button></div></form></div>
-</aside></div></div><footer>历史数据回测，不用于现场决策。分数未经概率校准。数据来自 <a href="https://doi.org/10.24432/C5W902">UCI seismic-bumps</a> · <a href="https://github.com/impossible87/yanzhi-shift">项目说明 ↗</a></footer>
+<div class="composer"><div id="suggestions"></div><form id="ask"><textarea id="question" aria-label="分析问题" maxlength="1600" placeholder="询问当前班次、模型表现或阈值变化…" rows="3"></textarea>
+<div class="row"><small id="state"></small><button id="send" class="solid" type="submit">发送　↑</button></div></form></div>
+</aside></div></div><footer>历史回测 · 分数未经概率校准，仅供研究　 /　<a href="https://doi.org/10.24432/C5W902">UCI seismic-bumps</a> · <a href="https://github.com/impossible87/yanzhi-shift">项目说明 ↗</a></footer>
 </main>
-<dialog id="config"><div class="row"><h3>模型与 API 配置</h3><button class="close">关闭 ×</button></div>
+<dialog id="reader" aria-labelledby="readingTitle"><div class="row"><h3 id="readingTitle">回答详情</h3><button class="close">关闭 ×</button></div><div id="reading"></div></dialog>
+<dialog id="config" aria-labelledby="configTitle"><div class="row"><h3 id="configTitle">模型连接</h3><button class="close" aria-label="关闭">×</button></div>
+<div class="providers"></div>
 <p id="notice"></p>
-<label>服务商<select id="provider"><option value="offline">本地分析 · 无需密钥</option><option value="deepseek">DeepSeek</option><option value="local">Ollama / 本地兼容服务</option><option value="custom">其他 OpenAI 兼容接口</option></select></label>
+<input type="hidden" id="provider" value="offline">
 <div id="fields">
 <label>接口地址 · Base URL<input id="base" spellcheck="false" autocomplete="off"></label>
 <label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅当前页面有效，本机接口可留空"></label>
 <label>模型 ID<input id="llm" list="available" autocomplete="off" placeholder="输入模型 ID 或从列表选取"></label><datalist id="available"></datalist>
 <label class="check"><input type="checkbox" id="useTools" checked>允许模型调用只读分析工具</label>
-<label class="check"><input type="checkbox" id="share">允许向该接口发送知识库检索摘录</label>
+<label class="check"><input type="checkbox" id="share">启用 RAG，将检索摘录与来源发送给所选模型</label>
 <p>发送问题时会提交本轮及近期对话、当前样本和统计数据。密钥仅发往本机服务及指定接口，刷新即清除。外部模型可能计费。</p>
 <button id="connect">测试连接并获取模型</button>
 </div>
-<div id="status" role="status"></div><div class="row"><button id="forget">清除配置</button><button id="apply" class="solid">应用设置</button></div></dialog>
+<div id="status" role="status"></div><div class="row configFoot"><button id="forget">清除配置</button><button id="apply" class="solid">应用设置</button></div></dialog>
 <dialog id="library"><div class="row"><h3>本地知识库</h3><button class="close">关闭 ×</button></div>
-<p>内置项目手册与实验说明。将有权使用的 PDF、TXT 或 Markdown 文件放入 knowledge 文件夹，重启服务后检索。扫描件需先做 OCR。</p>
-<form id="search"><input id="query" placeholder="尝试输入「误报率」" required aria-label="检索关键词"><button class="solid">检索</button></form><div id="sources"></div></dialog>
+<div id="indexState" role="status">读取本地索引…</div>
+<div class="localRag"><div><b>本机 Qwen 问答</b><p>使用 Ollama 中的 qwen3.5:9b 读取检索片段并生成回答。切换会开始新对话。</p></div><button id="enableRag" class="solid">启用问答</button></div>
+<div class="examples"><button>微震监测参数</button><button>施工干扰与煤岩破裂</button><button>AP 与精确率</button></div>
+<form id="search"><input id="query" placeholder="尝试输入「误报率」" required aria-label="检索关键词"><button class="solid">检索</button></form><div id="sources"></div><details class="kbHelp"><summary>怎样补充资料？</summary><p>将有权使用的 Markdown、文本 PDF 或 TXT 放到项目根目录的 knowledge 文件夹，再重启服务。一个文件一个主题，保留作者、年份、版本、DOI 和页码。扫描件需先做 OCR。向量由本机 Ollama 计算。</p></details></dialog>
 <dialog id="picker"><div class="row"><h3>选择测试班次</h3><button class="close">关闭 ×</button></div>
 <form id="find"><input id="lookup" placeholder="输入样本编号" aria-label="样本编号"><select id="filter" aria-label="筛选班次"><option value="">全部记录</option><option>漏报</option><option>误报</option><option>命中</option><option>正确排除</option><option>特征异常</option></select></form><p>每条记录是一个班次，编号不表示时间顺序。</p><div id="records"></div></dialog>
-<script src="../data/results.js"></script><script src="../data/comparison.js"></script><script src="../data/shap.js"></script><script src="app.js"></script><script src="routes.js"></script>
+<script src="../data/results.js"></script><script src="../data/comparison.js"></script><script src="../data/shap.js"></script><script src="answers.js"></script><script src="app.js"></script><script src="routes.js"></script>
 </body></html>

@@ -1,5 +1,6 @@
-"""Read-only tools over frozen experiment artifacts. No network or model credentials."""
+"""Read-only tools over frozen experiment artifacts. Optional local Ollama embeddings."""
 import json
+import retrieval
 import re
 from threading import Lock
 from functools import lru_cache
@@ -95,6 +96,8 @@ def explain_prediction(sample_id: int) -> dict:
 def chunks(name, text, page=None):
     text = re.sub(r"\s+", " ", text).strip()
     for start in range(0, len(text), 350):
+        if start and len(text)-start<=70:
+            break
         yield {"source":name, "page":page, "offset":start, "text":text[start:start+420]}
 
 
@@ -108,7 +111,7 @@ def library():
 
 @lru_cache(maxsize=1)
 def _build_index():
-    docs = []
+    docs = list(retrieval.notes())
     for name in ("docs/guide.md", "docs/experiments.md", "README.md"):
         docs.extend(chunks(name, (ROOT/name).read_text(encoding="utf-8-sig")))
     for path in sorted((ROOT/"knowledge").glob("*")):
@@ -120,7 +123,7 @@ def _build_index():
             import sys
             print("Skipped unreadable document:", path.name, file=sys.stderr)
     vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(2, 4), max_features=75000)
-    matrix = vectorizer.fit_transform([d["text"] for d in docs])
+    matrix = vectorizer.fit_transform(list(map(retrieval.describe, docs)))
     return docs, vectorizer, matrix
 
 
@@ -130,15 +133,20 @@ def read_source(path):
     if path.suffix.lower() == ".pdf":
         from pypdf import PdfReader
         for i, page in enumerate(PdfReader(path).pages[:300], 1):
-            yield from chunks(path.name, page.extract_text() or "", i)
+            text = page.extract_text() or ""
+            if i == 1 and "您可能感兴趣的其他文章" in text:
+                continue
+            # Exclude the bibliography without dropping conclusions on the same page.
+            marker = re.search(r"(?im)^\s*(?:参考文献(?:\(References\))?[：:]?|References)\s*$", text)
+            yield from chunks(path.name, text[:marker.start()] if marker else text, i)
+            if marker:
+                break
 
 
 @tool
 def search_safety_knowledge(query: str) -> list:
     """检索本地资料，返回最多3段原文、文件、页码或字符位置。无证据不要推断。"""
-    docs, vectorizer, matrix = library()
-    scores = (matrix @ vectorizer.transform([query[:500]]).T).toarray().ravel()
-    return [docs[i] for i in scores.argsort()[::-1][:3] if scores[i] > .015]
+    return retrieval.retrieve(query, library())
 
 
 @tool

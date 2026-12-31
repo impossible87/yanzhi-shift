@@ -1,5 +1,7 @@
 # 模型、知识库与开发指南
 
+首页地形插画由 `docs/relief.py` 生成，运行时直接加载 `web/relief.webp`。仅在需要重绘时使用 NumPy、SciPy 和 Pillow。
+
 在项目根目录运行命令。
 
 ## 模型与工具
@@ -14,7 +16,7 @@
 
 内置 docs/guide.md 与 README.md。可在仓库根目录创建 knowledge 文件夹，放入有使用权的 UTF-8 TXT、Markdown 或文本 PDF。仅扫描该目录第一层，单文件上限 20 MB，PDF 最多前 300 页，纯文本前 50 万字符。扫描件请先 OCR。更新后重启。知识库和本地配置被忽略，切勿强制提交私有文件。
 
-按字符 2–4 gram 的 TF-IDF 余弦相似度检索，每段最多 420 字，重叠 70 字，返回最多 3 段、文件名、PDF 页码或规范化字符位置。没有内置法规全文库，不核定现行法规。只在「AI 智能体 → 检索本地知识库」中检索不调用外部服务。要用检索增强问答，需同时启用工具和「允许向该接口发送知识库检索摘录」。模型可能收到文件名和原文片段，请先确认资料可分享。MCP 客户端独立于网页开关，请自行限制其文档访问权限。
+优先使用本机 Qwen3 Embedding 与字符 2–4 gram TF-IDF 混合检索，Ollama 不可用时退回关键词。PDF 和普通文本按 420 字、70 字重叠切分，跳过可识别的文末书目；内置导读按整篇索引。返回最多三份不同文件中的片段、文件名和可用页码。没有内置法规全文库，不核定现行法规。只在「AI 智能体 → 检索本地知识库」中检索不调用外部服务。要用检索增强问答，需同时启用工具和「启用 RAG，将检索摘录与来源发送给所选模型」。模型可能收到文件名和原文片段，请先确认资料可分享。MCP 客户端独立于网页开关，请自行限制其文档访问权限。
 
 ## 接入 MCP
 
@@ -48,4 +50,4 @@
 
 运行 `python -m unittest -v` 检查样本隔离、指标、TreeSHAP 回算、stdio 客户端、模拟模型工具循环及文档权限。run.py 会同时写出 shap.js。每条记录的基线与 18 个字段贡献之和经 sigmoid 后需与模型分数一致，容差 0.000002。局部贡献不是因果，也不适用于另外两个分类器。
 
-设备资产 equipment.glb 来自岩知自建 Blender 设备库，含采煤机、滚筒、支架和输送槽。rig.webp 为场景预览。前端使用 Three.js 0.179.1，见 [MIT 许可](THREE-LICENSE.txt)。mine.js 是预打包产物，无运行时 CDN。可在开发环境中安装 three@0.179.1 和 esbuild@0.25.9，执行 `npx esbuild web/scene.js --bundle --minify --outfile=web/mine.js` 重建。
+设备资产 equipment.glb 来自岩知自建 Blender 设备库，含采煤机、滚筒、支架和输送槽。rig.webp 为场景预览。前端使用 Three.js 0.179.1，见 [MIT 许可](THREE-LICENSE.txt)。mine.js 是预打包产物，无运行时 CDN。可在开发环境中安装 three@0.179.1、gsap@3.13.0 和 esbuild@0.25.9，执行 `npx esbuild web/scene.js --bundle --minify --outfile=web/mine.js` 重建。

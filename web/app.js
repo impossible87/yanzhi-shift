@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), rows=DATA.rows;
 const local=['localhost','127.0.0.1'].includes(location.hostname)&&location.protocol==='http:';
 const presets={
   offline:['',''],deepseek:['https://api.deepseek.com','deepseek-flash'],
-  local:['http://127.0.0.1:11434/v1',''],custom:['','']
+  local:['http://127.0.0.1:11434/v1','qwen3.5:9b'],custom:['','']
 };
 const titles={gpuls:'检波器脉冲数',genergy:'检波器能量',gdenergy:'能量偏离',gdpuls:'脉冲数偏离',energy:'矿震总能量',maxenergy:'单次最大能量',nbumps:'矿震次数',shift:'班次类型',seismic:'矿震评估',seismoacoustic:'地震声学评估',ghazard:'检波器评估'};
 const features=k=>titles[k]||(k.startsWith('nbumps')?'能级计数 '+k.slice(6):k);
@@ -31,7 +31,12 @@ function metrics(group,values){
 }
 function render(){
   const s=sample['score'+model],delta=s-threshold;
-  $('summary').textContent=$('caseText').textContent=summary();
+  $('scores').innerHTML=DATA.models.map((m,i)=>{
+    const value=sample['score'+i];
+    return '<div class="scoreLine '+(i===model?'chosen':'')+'"><span>'+m.name+'</span><i><b style="width:'+value*100+'%"></b></i><em>'+value.toFixed(4)+'</em></div>';
+  }).join('');
+  $('caseText').innerHTML=[['当前模型',name()],['风险分数',s.toFixed(4)],['筛查阈值',threshold.toFixed(2)],['复核结果',classify(sample,model,threshold)]]
+    .map(([term,value])=>'<div><dt>'+term+'</dt><dd>'+value+'</dd></div>').join('');
   $('caseTitle').textContent='班次 #'+sample.id;
   $('selected').textContent='#'+sample.id;
   $('shift').textContent=(sample.shift==='W'?'采煤班':'准备班')+'  #'+sample.id;
@@ -44,6 +49,11 @@ function render(){
   const c=counts(model,threshold);
   metrics('stats',[['召回率',c.recall],['精确率',c.precision],['漏报',c.fn],['误报',c.fp]]);
   $('th').textContent=threshold.toFixed(2);
+  const base=DATA.models[model].threshold, original=counts(model,base);
+  $('down').disabled=threshold<=0;$('up').disabled=threshold>=1;
+  const diff=v=>v===0?'不变':(v>0?'增加 ':'减少 ')+Math.abs(v)+' 次';
+  $('tradeoff').textContent=threshold===base?'当前为验证阈值，可按 0.01 微调':
+    '较 '+base.toFixed(2)+'，漏报'+diff(c.fn-original.fn)+'，误报'+diff(c.fp-original.fp);
   $('cutMark').style.left=threshold*100+'%';$('sampleMark').style.left=s*100+'%';
 }
 function histogram(){
@@ -65,6 +75,30 @@ function chooseModel(){
 $('model').onchange=$('reset').onclick=chooseModel;
 $('threshold').oninput=()=>{threshold=$('threshold').value/100;render()};
 $('threshold').onchange=newChat;
+function trialValue(t){
+  threshold=Math.min(100,Math.max(0,Math.round(t*100)))/100;
+  $('threshold').value=Math.round(threshold*100);
+  render();newChat();
+}
+$('down').onclick=()=>trialValue(threshold-.01);
+$('up').onclick=()=>trialValue(threshold+.01);
+const demo=rows.find(r=>r.id===1738);
+const options=document.querySelectorAll('[data-trial]');
+for(const b of options){
+  b.onclick=()=>{
+    for(const item of options)item.setAttribute('aria-pressed',String(item===b));
+    const t=Number(b.dataset.trial),c=counts(2,t);
+    $('outcome').replaceChildren();
+    for(const [title,value] of [['本班预测',classify(demo,2,t)],['测试集漏报',c.fn],['测试集误报',c.fp]]){
+      const col=document.createElement('div'),n=document.createElement('strong');
+      n.textContent=value;col.append(title,n);$('outcome').append(col);
+    }
+    $('trialGo').onclick=()=>{
+      sample=demo;model=2;$('model').value='2';histogram();trialValue(t);why();location.hash='analysis';
+    };
+  };
+}
+options[0].click();
 function fill(){
   const mode=$('filter').value,q=$('lookup').value.replace('#','').trim();
   const found=rows.filter(r=>String(r.id).includes(q)&&(!mode||(mode==='特征异常'?r.unusual:classify(r,model,threshold)===mode)));
@@ -83,42 +117,82 @@ $('selectCase').onclick=()=>{$('lookup').value='';$('filter').value='';fill();$(
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 async function api(route,body,ms=90000){
-  if(!local)throw Error('请在项目目录运行 python server.py --open，再从本机工作台使用此功能。');
+  if(!local)throw Error('请在项目目录运行 python src/server.py --open，再从本机工作台使用此功能。');
   const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-Yanzhi':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms)});
   if(r.status===404)throw Error('请使用项目自带的 server.py 启动。');
   const result=await r.json();
   if(!r.ok)throw Error(result.error||'请求失败');
   return result;
 }
-function sourceCards(parent,docs){
-  for(const d of docs){
-    const box=document.createElement('article'); box.className='source';
-    const title=document.createElement('b');
-    title.textContent=d.source+(d.page?' · 第 '+d.page+' 页':' · 字符 '+d.offset);
-    box.append(title,document.createElement('br'),d.text);parent.append(box);
-  }
+$('kb').onclick=async()=>{
+  $('library').showModal();
+  $('enableRag').disabled=!local;
+  $('enableRag').textContent=config.model==='qwen3.5:9b'&&config.share?'已启用':'启用问答';
+  const status=$('indexState');
+  if(!local){status.textContent='请用 start.cmd 启动本机服务。';return}
+  try{
+    const r=await api('library',{},180000);
+    status.textContent=(r.dimensions?'Qwen3 Embedding · '+r.dimensions+' 维 + 关键词':'关键词模式 · 本机 Qwen 暂不可用')+
+      '　/　'+r.documents+' 份资料 · '+r.chunks+' 个片段 · '+r.notes+' 篇导读';
+  }catch(e){status.textContent=e.message}
+};
+$('enableRag').onclick=async()=>{
+  const b=$('enableRag');
+  if(b.textContent==='已启用'){$('library').close();return}
+  const [base,model]=presets.local;
+  const next={provider:'local',base,model,key:'',tools:true,share:true};
+  b.disabled=true;
+  try{
+    const r=await api('models',{config:next});
+    if(!$('library').open)return;
+    if(!r.models.includes(model))throw Error('请先在 Ollama 安装 '+model+' 或在模型配置中选择其他模型。');
+    $('library').close();apply(next);$('question').focus();
+  }catch(err){$('indexState').textContent=err.message}
+  finally{b.disabled=false}
+};
+for(const b of document.querySelectorAll('.examples button')){
+  b.onclick=()=>{$('query').value=b.textContent;$('search').requestSubmit()};
 }
-$('kb').onclick=()=>{$('library').showModal();if(!local)$('sources').textContent='用 python server.py --open 启动后即可检索本地文档。'};
+let searchId=0;
 $('search').onsubmit=async e=>{
-  e.preventDefault();const box=$('sources');box.textContent='正在检索…';
-  try{const {sources}=await api('search',{query:$('query').value});box.textContent=sources.length?'':'没有匹配段落。';sourceCards(box,sources)}
-  catch(err){box.textContent=err.message}
+  e.preventDefault();const box=$('sources'),id=++searchId;box.textContent='正在匹配文献…';
+  try{
+    const {sources}=await api('search',{query:$('query').value},150000);
+    if(id!==searchId)return;
+    box.textContent=sources.length?'':'没有足够相关的资料。';YZ.sources(box,sources,false);
+    const first=box.querySelector('details');if(first)first.open=true;
+  }catch(err){if(id===searchId)box.textContent=err.message}
 };
 function settings(){
-  return {provider:$('provider').value,model:$('llm').value.trim(),base:$('base').value.trim(),key:$('key').value.trim(),tools:$('useTools').checked,share:$('share').checked};
+  return {provider:$('provider').value,model:$('llm').value.trim(),base:$('base').value.trim(),key:$('key').value.trim(),tools:$('useTools').checked,share:$('useTools').checked&&$('share').checked};
 }
 function fields(c){
   const type=c.provider; $('provider').value=type;
+  $('share').disabled=c.tools===false;
   $('fields').hidden=type==='offline';
   $('base').value=c.base??presets[type][0];$('llm').value=c.model??presets[type][1];
   $('key').value=c.key||'';$('useTools').checked=c.tools??true;$('share').checked=!!c.share;
   $('base').readOnly=type==='deepseek';
   $('status').textContent='';$('available').replaceChildren();
-  $('notice').textContent=local?'兼容 Chat Completions。模型列表测试不发送对话。':'当前是静态预览。运行 python server.py --open 后可连接 API。';
+  for(const b of document.querySelectorAll('.providers button')){
+    b.setAttribute('aria-pressed',String(b.dataset.provider===type));
+  }
+  $('notice').textContent=type==='offline'?'无需密钥。使用本地数据复核班次、比较阈值和查看特征贡献。':
+    local?'测试连接只获取模型列表，不发送对话。':'当前为静态预览，请使用 start.cmd 启动本机服务。';
   $('connect').disabled=!local;$('apply').disabled=!local&&type!=='offline';$('key').disabled=!local;
 }
-$('provider').onchange=()=>fields({provider:$('provider').value});
-$('base').oninput=()=>{$('key').value='';$('available').replaceChildren();$('status').textContent='已更换地址，请重新确认密钥。'};
+for(const [key,title,detail] of [['offline','本地分析','离线规则'],['deepseek','DeepSeek','云端 API'],['local','Ollama','本机模型'],['custom','自定义','兼容接口']]){
+  const b=document.createElement('button');
+  b.dataset.provider=key;b.innerHTML='<b>'+title+'</b><small>'+detail+'</small>';
+  b.onclick=()=>{if($('provider').value!==key)fields({provider:key})};
+  document.querySelector('.providers').append(b);
+}
+
+$('useTools').onchange=()=>{
+  $('share').disabled=!$('useTools').checked;
+  if($('share').disabled)$('share').checked=false;
+};
+$('base').oninput=()=>{$('share').checked=false;$('key').value='';$('available').replaceChildren();$('status').textContent='已更换地址，请重新确认密钥。'};
 $('settings').onclick=$('configure').onclick=()=>{fields(config);$('config').showModal()};
 $('config').onclose=()=>{$('key').value=''};
 $('connect').onclick=async()=>{
@@ -134,7 +208,7 @@ $('connect').onclick=async()=>{
 };
 function apply(c){
   config=c;$('config').close();$('configure').textContent=c.provider==='offline'?'本地分析 ⌄':c.model+' ⌄';
-  $('state').textContent=c.provider==='offline'?'仅本地计算':'将发送至 '+new URL(c.base).hostname;
+  $('state').textContent=c.provider==='offline'?'仅本地计算':(c.share?'RAG 已启用 · ':'')+'将发送至 '+new URL(c.base).hostname;
   newChat();
 }
 $('apply').onclick=()=>{
@@ -182,40 +256,87 @@ function offline(q){
 function message(role,text,label){
   const node=document.createElement('div');node.className='msg '+role;
   if(label){const by=document.createElement('span');by.className='by';by.textContent=label;node.append(by)}
-  node.append(document.createTextNode(text));$('chat').append(node);$('chat').scrollTop=$('chat').scrollHeight;return node;
+  if(role==='assistant'&&text)YZ.markdown(node,text);
+  else node.append(document.createTextNode(text));
+  if(role==='assistant'&&label){
+    const btn=document.createElement('button');btn.className='expand';btn.textContent='展开阅读 ↗';
+    btn.onclick=()=>openReader(node,label);
+    node.querySelector('.by').append(btn);
+  }
+  $('chat').append(node);
+  reveal(node);
+  return node;
 }
+let reading=null;
+function openReader(node,label){
+  // Move the original message so interactive charts and reference links stay live.
+  const marker=document.createComment('answer');
+  const scroll=$('chat').scrollTop;
+  reading={node,marker,scroll};
+  node.replaceWith(marker);
+  $('readingTitle').textContent=label;
+  $('reading').replaceChildren(node);
+  $('reader').showModal();
+  $('reader').scrollTop=0;
+}
+$('reader').addEventListener('close',()=>{
+  if(!reading)return;
+  const {node,marker,scroll}=reading;
+  marker.replaceWith(node);$('chat').scrollTop=scroll;
+  reading=null;
+});
 function newChat(){
   epoch++;history=[];$('chat').replaceChildren();
-  const greeting=message('assistant',summary()+'\n\n'+(config.provider==='offline'?'可以先看这条记录的特征贡献，再试着把阈值调低 0.01，比较整批记录会多出多少误报。':'已载入当前班次。你可以提问，核对下方工具记录和原始数据。'),'班次摘要 · 本地计算');
-  const comparison=document.createElement('div');
-  comparison.className='compareBox';
-  comparison.innerHTML='<strong>同一班次 · 各模型验证阈值</strong>'+DATA.models.map((m,i)=>{
-    const positive=sample['score'+i]>=m.threshold;
-    return '<div><span>'+m.name+'</span><b>'+sample['score'+i].toFixed(3)+' / '+m.threshold.toFixed(2)+'</b><em class="'+(positive?'hit':'')+'">'+(positive?'提示复核':'未提示')+'</em></div>';
-  }).join('');
-  greeting.append(comparison);
+  $('welcome').hidden=false;
+  $('opening').textContent=sample.actual?'下一班发生了高能矿震。可查看哪些特征影响了模型判断。':'下一班未发生高能矿震。可比较不同模型的判断。';
   $('chat').scrollTop=0;
 }
 $('clear').onclick=newChat;
+function reveal(node){
+  requestAnimationFrame(()=>{
+    if(node.isConnected)$('chat').scrollTop+=node.getBoundingClientRect().top-$('chat').getBoundingClientRect().top-18;
+  });
+}
 async function send(q){
   if(!q||busy)return;
+  $('welcome').hidden=true;
   const request=epoch;message('user',q);$('question').value='';
-  if(config.provider==='offline'){message('assistant',offline(q),'本地分析 · 规则匹配');return}
+  const compareIntent=/比较.*模型|模型.*(比较|对比)|对比.*模型|三种模型|哪个模型/.test(q);
+  const offlineMode=config.provider==='offline';
+  if(offlineMode&&compareIntent){
+    const box=message('assistant','','模型对照 · 留出测试集');
+    YZ.comparison(box,DATA.models,MEANS);return;
+  }
+  const findDocs=local&&(/资料|知识库|文献|论文|地压|微震|施工|规程|瓦斯|小波|原理|是什么|区别|声发射|精确率|平均精度/.test(q)||offline(q).startsWith('本地模式支持'));
+  if(offlineMode&&!findDocs){message('assistant',offline(q),'本地分析 · 规则匹配');return}
   busy=true;$('send').disabled=true;
-  const wait=message('assistant','正在核对数据…');
+  const wait=message('assistant',offlineMode?'正在检索本地资料…':'正在核对数据与证据…');
+  wait.classList.add('thinking');
   try{
-    const r=await api('chat',{config,history,question:q,context:current()},245000);
+    const r=offlineMode?await api('search',{query:q},150000):
+      await api('chat',{config,history,question:q,context:current()},245000);
     if(request!==epoch)return;
-    const node=message('assistant',r.answer,config.model+' · 模型回答');
-    const trace=document.createElement('small');trace.textContent='\n工具记录 · '+r.steps.join(' → ');node.append(trace);
-    sourceCards(node,r.sources);$('chat').scrollTop=$('chat').scrollHeight;
+    wait.remove();
+    if(offlineMode){
+      const hit=r.sources[0];
+      const box=message('assistant','','本地检索 · 资料摘录');
+      const p=document.createElement('p');
+      p.textContent=hit?hit.text.split('项目解读与限制')[0].trim():'没有找到足够相关的资料。请换一个关键词或补充材料。';
+      box.append(p);YZ.sources(box,r.sources,false);return;
+    }
+    const node=message('assistant',r.answer,r.kind==='comparison'?'实测对照 · 本地计算':config.model+' · 模型回答');
+    if(compareIntent||r.steps.includes('compare_models'))YZ.comparison(node,DATA.models,MEANS);
+    YZ.sources(node,r.sources);
+    const trace=document.createElement('details');trace.className='trace';
+    const title=document.createElement('summary');title.textContent='工具记录 · '+r.steps.length+' 次';
+    trace.append(title,r.steps.join(' → '));node.append(trace);
     history=[...history,{role:'user',content:q},{role:'assistant',content:r.answer}].slice(-4);
   }catch(err){if(request===epoch)message('assistant',err.message,'请求未完成')}
   finally{wait.remove();busy=false;$('send').disabled=false}
 }
 $('ask').onsubmit=e=>{e.preventDefault();send($('question').value.trim())};
 $('question').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('ask').requestSubmit()}};
-for(const prompt of ['解释 SHAP 贡献','阈值降低 0.01','比较三个模型','查看异常样本']){
+for(const prompt of ['解释 SHAP 贡献','阈值降低 0.01','比较三个模型','查看异常样本','矿震与冲击地压的区别']){
   const b=document.createElement('button');b.textContent=prompt;
   b.onclick=()=>send(prompt.startsWith('阈值')?'阈值调到 '+Math.max(0,threshold-.01).toFixed(2)+' 会怎样？':prompt);
   $('suggestions').append(b);
