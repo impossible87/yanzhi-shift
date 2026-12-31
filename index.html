@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岩知 · 下一班高能矿震风险回测</title>
+<style>
+:root{--ink:#1b1f24;--text:#3d4650;--muted:#6b7684;--line:#e2e6ea;--gray:#c9d0d8;--paper:#fff;--wash:#f6f8f9;--green:#2f6f4f;--light:#e8f1ec;--blue:#2b5d8a;--red:#a3341f;--peach:#fbeceb;--warm:#a8560f;--sand:#fbf0e4;--s:8px}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1140px,94%);margin:auto}nav{border-bottom:1px solid var(--line);background:var(--paper)}header,.row,.controls,.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{min-height:64px}header b{font-size:20px;color:var(--green);display:flex;align-items:center;gap:10px}header span{color:var(--muted);letter-spacing:2px;font-size:12px}
+a{color:var(--blue);text-underline-offset:4px}header a{margin-left:auto}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:1px;line-height:1.35}h2{font-size:17px}p,small,footer{color:var(--text)}small{font-size:13px}
+.intro{margin:28px 0 20px}.intro p{margin-top:6px}.row{justify-content:space-between}
+.tag{font-size:13px;color:var(--warm);background:var(--sand);padding:5px 10px;border-radius:5px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px;min-width:0}
+button,select{cursor:pointer;color:var(--text);background:var(--paper);font:inherit;border:1px solid var(--gray);border-radius:6px;padding:6px 12px}
+button:hover,select:hover{border-color:var(--green)}button[aria-pressed=true],#save{background:var(--green);border-color:var(--green);color:var(--paper)}
+.controls{gap:8px}.controls label{margin-left:auto;font-weight:bold}input{accent-color:var(--green);width:156px}
+output{color:var(--green);font:bold 19px monospace}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0;border-block:1px solid var(--line);padding:16px 0}
+.stats div{padding-left:22px;border-left:1px solid var(--line)}.stats div:first-child{padding-left:0;border:none}.stats b{display:block;font:600 31px/1.4 "Segoe UI",sans-serif}
+.stats span,.legend{color:var(--text);font-size:13px}.grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}.grid>*{min-width:0}
+#matrix{display:grid;grid-template-columns:repeat(43,1fr);gap:3px;margin:14px 0}
+#matrix button{padding:0;width:100%;aspect-ratio:1;border:0;border-radius:2px;position:relative;min-width:0}
+.tp{background:var(--green)}.fn{background:var(--red)}.fp{background:var(--sand);box-shadow:inset 0 0 0 1px var(--warm)}.tn{background:var(--line)}
+#matrix button:is(:hover,:focus-visible,.picked){outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.legend{gap:12px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+aside{background:var(--wash);padding:16px 18px;border-radius:8px}aside .row{margin:5px 0;gap:8px}
+aside strong{font-size:18px}#case p{margin-top:10px}#case b{color:var(--blue)}
+.pair{display:grid;grid-template-columns:1.34fr 1fr;gap:16px}
+table{border-collapse:collapse;width:100%;margin:12px 0;white-space:nowrap;font-size:13px}
+td,th{padding:8px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{color:var(--text);background:var(--wash);font-weight:500}
+.scroll{overflow:auto}.active{background:var(--light)}#bars{margin:12px 0}.bar{display:grid;grid-template-columns:132px 1fr 48px;gap:8px;align-items:center;line-height:33px}
+.bar i{height:8px;border-radius:2px;background:var(--blue)}.bar span:last-child{text-align:right}
+#list button{padding:1px 7px;color:var(--blue)}button:disabled{opacity:.45;cursor:default}footer{padding:8px 0 32px;font-size:13px}
+@media(max-width:930px){.grid,.pair{grid-template-columns:1fr}.controls label{margin-left:0}#matrix{gap:2px}header span{display:none}}
+@media(max-width:620px){body{font-size:13px}main,header{width:94%}section{padding:14px}.stats{grid-template-columns:1fr 1fr;row-gap:12px}.stats div:nth-child(3){padding:0;border:none}.stats b{font-size:25px}h1{font-size:23px}.row{gap:8px}header b{font-size:17px}button,select{padding:6px 8px}#matrix{grid-template-columns:repeat(24,1fr)}.legend{gap:7px}.controls{gap:7px}.bar{grid-template-columns:115px 1fr 43px}.intro{margin:20px 0 14px}input{width:32%}.stats div{padding-left:12px}}
+</style>
+<nav><header><b><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 20 12 4l6 9 4-6 9 13M2 24h9l3-7 3 9 3-5h10"/></svg>岩知 · 矿震回测</b><span>YANZHI / SHIFT LAB</span><a href="https://doi.org/10.24432/C5W902">UCI 数据来源 ↗</a></header></nav>
+<main>
+<div class="row intro"><div><h1>下一班会发生高能矿震吗？</h1><p>波兰煤矿 · 两个长壁工作面 · 2,584 条记录 · 170 个正例。以下仅展示留出测试集。</p></div><span class="tag">历史回测 · 不用于现场决策</span></div>
+<section>
+<div class="controls"><div id="models" class="controls"></div><label for="cut">筛查阈值</label><input id="cut" type="range" min="0" max="100" step="1"><output id="number" for="cut"></output><button id="reset">恢复验证阈值</button></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="grid"><div><div class="row"><h2>测试班次分布</h2><small>每格一条记录，按模型分数从高到低排列</small></div>
+<div id="matrix" aria-label="点击方格查看班次详情"></div><div id="legend" class="legend"></div></div>
+<aside id="case"></aside></div></section>
+<div class="pair">
+<section><h2>三种模型在同一测试集上的表现</h2><div class="scroll"><table><thead><tr><th>模型</th><th>验证 AP</th><th>测试 AP</th><th>阈值</th><th>漏报</th><th>误报</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<small>按验证集平均精确率（AP）选择默认模型。各模型使用验证集召回率至少 80% 的最高阈值（步长 0.01）。表中结果固定，上方滑块仅用于比较。</small></section>
+<section><h2>哪些信号影响排序？</h2><div id="bars"></div><small>验证集单列打乱 5 次后的平均 AP 降幅，显示前四项。相关特征可互相替代，重要性不代表因果。</small></section>
+</div>
+<section><h2>加入第二类监测信号，排序会更好吗？</h2><div class="scroll"><table><thead><tr><th>五折平均 AP</th><th>矿震</th><th>地震声学</th><th>两类合并</th></tr></thead><tbody id="ablation"></tbody></table></div><small>三组均保留班次类型，使用同一组五折划分重新训练。每行加粗最高平均值（按三位小数）。这是全样本探索性对照，不能与上方单次留出结果直接比较。</small></section>
+<section><div class="row"><h2>逐班复核</h2><div class="controls"><select id="filter" aria-label="筛选记录"><option value="all">全部记录</option><option value="fn">漏报</option><option value="fp">误报</option><option value="tp">命中</option><option value="tn">正确排除</option><option value="out">特征异常</option></select><button id="save">导出筛选 CSV</button></div></div>
+<div class="scroll"><table><thead><tr><th>样本编号</th><th>班次</th><th>脉冲数</th><th>矿震次数</th><th>总能量 / J</th><th>异常分数</th><th>风险分数</th><th>下班次实况</th><th>分类</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="row"><span id="count"></span><div class="controls"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+</section>
+<footer>孤立森林以训练集异常分数的第 95 百分位为界，描述特征罕见程度。风险分数未经概率校准。数据无可靠时间戳，采用相同输入分组随机拆分，不能推断真实提前量。<br>数据来源：Sikora &amp; Wrobel (2010), seismic-bumps · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 原始特征经模型计算并附加分数。</footer>
+</main>
+<script src="results.js"></script><script src="comparison.js"></script><script src="dashboard.js"></script></html>
+
+

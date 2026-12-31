@@ -1,0 +1,1 @@
+const MEANS={"XGBoost":{"combined":0.213391505,"seismic":0.1806353487,"seismoacoustic":0.2133921502},"逻辑回归":{"combined":0.221839716,"seismic":0.2003676405,"seismoacoustic":0.1762509365},"随机森林":{"combined":0.2185762825,"seismic":0.1718016343,"seismoacoustic":0.2332759038}};
