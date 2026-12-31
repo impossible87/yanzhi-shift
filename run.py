@@ -15,7 +15,7 @@ from sklearn.metrics import average_precision_score, confusion_matrix, roc_auc_s
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from xgboost import XGBClassifier
+from xgboost import DMatrix, XGBClassifier
 
 ROOT = Path(__file__).resolve().parent
 SHA = "aabe512fab65b36d1dfb462650b75cfd8d99d8cc2723e8ecb4e6f5e1caccd5a7"
@@ -76,6 +76,21 @@ def fit(x, y, train, anomaly=True):
     return models, iso
 
 
+def explain_xgb(model, target):
+    """Aggregate native TreeSHAP components back to original fields."""
+    matrix = DMatrix(model[0].transform(target))
+    values = model[1].get_booster().predict(matrix, pred_contribs=True)
+    result = pd.DataFrame({"base": values[:, -1]}, index=target.index)
+    for name, values_col in zip(model[0].get_feature_names_out(), values.T):
+        prefix, col = name.split("__")
+        if prefix == "cat":
+            col = col.rsplit("_", 1)[0]
+        result[col] = result.get(col, 0) + values_col
+    margin = result.sum(axis=1).to_numpy()
+    np.testing.assert_allclose(1/(1+np.exp(-margin)), model.predict_proba(target)[:, 1], atol=2e-6)
+    return result
+
+
 def validate(raw, columns):
     if set(raw.columns) != set(columns) or raw.empty or raw.isna().any().any():
         raise ValueError("Need exactly 18 fields, no blanks or labels.")
@@ -127,6 +142,9 @@ def main():
         scores.to_csv(args.out/"screened.csv", index=False)
         return
     report["selected"] = int(np.argmax([m["validation"]["ap"] for m in report["models"]]))
+    contributions = explain_xgb(models[2], target)
+    (args.out/"shap.js").write_text("const SHAP=" + contributions.to_json(
+        orient="index", double_precision=8) + ";", encoding="utf8")
     scores["actual"] = y.loc[test]
     scores.index.name = "id"
     scores.to_csv(args.out/"test.csv")
@@ -143,4 +161,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

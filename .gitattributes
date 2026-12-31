@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.arff -text
 *.png binary
+*.glb binary
+*.webp binary
+*.cmd text eol=crlf

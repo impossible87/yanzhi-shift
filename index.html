@@ -1,61 +1,69 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>岩知 · 下一班高能矿震风险回测</title>
-<style>
-:root{--ink:#1b1f24;--text:#3d4650;--muted:#6b7684;--line:#e2e6ea;--gray:#c9d0d8;--paper:#fff;--wash:#f6f8f9;--green:#2f6f4f;--light:#e8f1ec;--blue:#2b5d8a;--red:#a3341f;--peach:#fbeceb;--warm:#a8560f;--sand:#fbf0e4;--s:8px}
-*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
-main,header{width:min(1140px,94%);margin:auto}nav{border-bottom:1px solid var(--line);background:var(--paper)}header,.row,.controls,.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header{min-height:64px}header b{font-size:20px;color:var(--green);display:flex;align-items:center;gap:10px}header span{color:var(--muted);letter-spacing:2px;font-size:12px}
-a{color:var(--blue);text-underline-offset:4px}header a{margin-left:auto}
-h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:1px;line-height:1.35}h2{font-size:17px}p,small,footer{color:var(--text)}small{font-size:13px}
-.intro{margin:28px 0 20px}.intro p{margin-top:6px}.row{justify-content:space-between}
-.tag{font-size:13px;color:var(--warm);background:var(--sand);padding:5px 10px;border-radius:5px}
-section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px;min-width:0}
-button,select{cursor:pointer;color:var(--text);background:var(--paper);font:inherit;border:1px solid var(--gray);border-radius:6px;padding:6px 12px}
-button:hover,select:hover{border-color:var(--green)}button[aria-pressed=true],#save{background:var(--green);border-color:var(--green);color:var(--paper)}
-.controls{gap:8px}.controls label{margin-left:auto;font-weight:bold}input{accent-color:var(--green);width:156px}
-output{color:var(--green);font:bold 19px monospace}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0;border-block:1px solid var(--line);padding:16px 0}
-.stats div{padding-left:22px;border-left:1px solid var(--line)}.stats div:first-child{padding-left:0;border:none}.stats b{display:block;font:600 31px/1.4 "Segoe UI",sans-serif}
-.stats span,.legend{color:var(--text);font-size:13px}.grid{display:grid;grid-template-columns:2fr 1fr;gap:24px}.grid>*{min-width:0}
-#matrix{display:grid;grid-template-columns:repeat(43,1fr);gap:3px;margin:14px 0}
-#matrix button{padding:0;width:100%;aspect-ratio:1;border:0;border-radius:2px;position:relative;min-width:0}
-.tp{background:var(--green)}.fn{background:var(--red)}.fp{background:var(--sand);box-shadow:inset 0 0 0 1px var(--warm)}.tn{background:var(--line)}
-#matrix button:is(:hover,:focus-visible,.picked){outline:2px solid var(--ink);outline-offset:1px;z-index:1}
-.legend{gap:12px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
-aside{background:var(--wash);padding:16px 18px;border-radius:8px}aside .row{margin:5px 0;gap:8px}
-aside strong{font-size:18px}#case p{margin-top:10px}#case b{color:var(--blue)}
-.pair{display:grid;grid-template-columns:1.34fr 1fr;gap:16px}
-table{border-collapse:collapse;width:100%;margin:12px 0;white-space:nowrap;font-size:13px}
-td,th{padding:8px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{color:var(--text);background:var(--wash);font-weight:500}
-.scroll{overflow:auto}.active{background:var(--light)}#bars{margin:12px 0}.bar{display:grid;grid-template-columns:132px 1fr 48px;gap:8px;align-items:center;line-height:33px}
-.bar i{height:8px;border-radius:2px;background:var(--blue)}.bar span:last-child{text-align:right}
-#list button{padding:1px 7px;color:var(--blue)}button:disabled{opacity:.45;cursor:default}footer{padding:8px 0 32px;font-size:13px}
-@media(max-width:930px){.grid,.pair{grid-template-columns:1fr}.controls label{margin-left:0}#matrix{gap:2px}header span{display:none}}
-@media(max-width:620px){body{font-size:13px}main,header{width:94%}section{padding:14px}.stats{grid-template-columns:1fr 1fr;row-gap:12px}.stats div:nth-child(3){padding:0;border:none}.stats b{font-size:25px}h1{font-size:23px}.row{gap:8px}header b{font-size:17px}button,select{padding:6px 8px}#matrix{grid-template-columns:repeat(24,1fr)}.legend{gap:7px}.controls{gap:7px}.bar{grid-template-columns:115px 1fr 43px}.intro{margin:20px 0 14px}input{width:32%}.stats div{padding-left:12px}}
-</style>
-<nav><header><b><svg width="32" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 20 12 4l6 9 4-6 9 13M2 24h9l3-7 3 9 3-5h10"/></svg>岩知 · 矿震回测</b><span>YANZHI / SHIFT LAB</span><a href="https://doi.org/10.24432/C5W902">UCI 数据来源 ↗</a></header></nav>
-<main>
-<div class="row intro"><div><h1>下一班会发生高能矿震吗？</h1><p>波兰煤矿 · 两个长壁工作面 · 2,584 条记录 · 170 个正例。以下仅展示留出测试集。</p></div><span class="tag">历史回测 · 不用于现场决策</span></div>
-<section>
-<div class="controls"><div id="models" class="controls"></div><label for="cut">筛查阈值</label><input id="cut" type="range" min="0" max="100" step="1"><output id="number" for="cut"></output><button id="reset">恢复验证阈值</button></div>
-<div class="stats" id="stats" aria-live="polite"></div>
-<div class="grid"><div><div class="row"><h2>测试班次分布</h2><small>每格一条记录，按模型分数从高到低排列</small></div>
-<div id="matrix" aria-label="点击方格查看班次详情"></div><div id="legend" class="legend"></div></div>
-<aside id="case"></aside></div></section>
-<div class="pair">
-<section><h2>三种模型在同一测试集上的表现</h2><div class="scroll"><table><thead><tr><th>模型</th><th>验证 AP</th><th>测试 AP</th><th>阈值</th><th>漏报</th><th>误报</th></tr></thead><tbody id="comparison"></tbody></table></div>
-<small>按验证集平均精确率（AP）选择默认模型。各模型使用验证集召回率至少 80% 的最高阈值（步长 0.01）。表中结果固定，上方滑块仅用于比较。</small></section>
-<section><h2>哪些信号影响排序？</h2><div id="bars"></div><small>验证集单列打乱 5 次后的平均 AP 降幅，显示前四项。相关特征可互相替代，重要性不代表因果。</small></section>
-</div>
-<section><h2>加入第二类监测信号，排序会更好吗？</h2><div class="scroll"><table><thead><tr><th>五折平均 AP</th><th>矿震</th><th>地震声学</th><th>两类合并</th></tr></thead><tbody id="ablation"></tbody></table></div><small>三组均保留班次类型，使用同一组五折划分重新训练。每行加粗最高平均值（按三位小数）。这是全样本探索性对照，不能与上方单次留出结果直接比较。</small></section>
-<section><div class="row"><h2>逐班复核</h2><div class="controls"><select id="filter" aria-label="筛选记录"><option value="all">全部记录</option><option value="fn">漏报</option><option value="fp">误报</option><option value="tp">命中</option><option value="tn">正确排除</option><option value="out">特征异常</option></select><button id="save">导出筛选 CSV</button></div></div>
-<div class="scroll"><table><thead><tr><th>样本编号</th><th>班次</th><th>脉冲数</th><th>矿震次数</th><th>总能量 / J</th><th>异常分数</th><th>风险分数</th><th>下班次实况</th><th>分类</th></tr></thead><tbody id="list"></tbody></table></div>
-<div class="row"><span id="count"></span><div class="controls"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>岩知 · 矿山安全分析工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap nav">
+<h1><svg viewBox="0 0 40 36" width="38" height="34" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.6"><path d="M2 25 16 4l6 9 5-7 11 19M2 30h10l5-12 5 14 5-8h10"/></svg>岩知 <small>YANZHI</small></h1>
+<nav><a aria-current="page" href="index.html">分析工作台</a><a href="lab.html">模型回测 ↗</a><button id="kb">知识库</button></nav>
+<button class="plain" id="settings"><svg viewBox="0 0 24 24"><path d="M3 6h8m5 0h5M3 18h4m5 0h9M3 12h12m5 0h1"/><circle cx="13.5" cy="6" r="2.5"/><circle cx="9.5" cy="18" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/></svg>模型配置</button>
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><p class="eyebrow">SEISMIC MONITORING  /  UCI 266</p><h2>矿震风险分析</h2></div>
+<div class="actions"><button id="selectCase">选择班次 <b id="selected"></b> ⌄</button><button id="report" class="solid"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出报告</button></div></div>
+<div class="layout">
+<div class="left">
+<section class="hero">
+<div class="heroText"><div class="eyebrow">长壁工作面　 /　<span id="shift"></span></div>
+<div class="value"><b id="score"></b><span id="verdict"></span></div>
+<div id="difference"></div><p id="truth"></p></div>
+<div id="rig"><img src="rig.webp" alt="双滚筒采煤机与液压支架示意"><canvas aria-label="三维教学模型，拖动旋转"></canvas><button id="homeView">复位 ↺</button></div>
+<div class="heroNote">设备示意 · 非震源定位</div>
 </section>
-<footer>孤立森林以训练集异常分数的第 95 百分位为界，描述特征罕见程度。风险分数未经概率校准。数据无可靠时间戳，采用相同输入分组随机拆分，不能推断真实提前量。<br>数据来源：Sikora &amp; Wrobel (2010), seismic-bumps · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 原始特征经模型计算并附加分数。</footer>
+<section class="metrics" id="facts"></section>
+<section class="panel">
+<div class="row"><h3>风险分布</h3><select id="model" aria-label="分类模型"><option value="2">XGBoost</option><option value="1">随机森林</option><option value="0">逻辑回归</option></select></div>
+<div class="desc">516 条测试记录，蓝线为当前分数　 <span class="legend"><i></i>未发生　<i></i>发生高能矿震</span></div>
+<div id="plot"><div id="hist"></div><div id="sampleMark"></div><div id="cutMark"></div></div>
+<div class="axis"><span>0</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span></div>
+<div class="range"><label for="threshold">筛查阈值 <b id="th"></b></label><input id="threshold" type="range" min="0" max="100"><button id="reset">重置</button></div>
+<div class="stats" id="stats"></div>
+</section>
+<section class="panel" id="explanation">
+<div class="row"><h3>单条预测解释</h3><span class="pill">XGBoost · TreeSHAP</span></div>
+<p class="desc" id="why"></p><div id="shap"></div>
+<details><summary>查看全部特征与贡献值</summary><div id="all"></div></details>
+</section>
+</div>
+<aside>
+<div class="agentTop row"><h3><span class="spark">✦</span> 岩知助手</h3><button id="clear">新对话 ＋</button></div>
+<div class="context row"><span id="ctx"></span><button id="configure"></button></div>
+<div id="chat" role="log" aria-live="polite"></div>
+<div class="composer"><div id="suggestions"></div><form id="ask"><textarea id="question" aria-label="分析问题" maxlength="1600" placeholder="输入问题，或选上方任务…" rows="3"></textarea>
+<div class="row"><small id="state"></small><button id="send" class="solid" type="submit">发送 ↑</button></div></form></div>
+</aside></div>
+<footer>历史数据回测，不用于现场决策。分数未经概率校准。数据来自 <a href="https://doi.org/10.24432/C5W902">UCI seismic-bumps</a> · <a href="https://github.com/impossible87/yanzhi-shift">项目说明 ↗</a></footer>
 </main>
-<script src="results.js"></script><script src="comparison.js"></script><script src="dashboard.js"></script></html>
-
-
+<dialog id="config"><div class="row"><h3>模型与 API 配置</h3><button class="close">关闭 ×</button></div>
+<p id="notice"></p>
+<label>服务商<select id="provider"><option value="offline">本地分析 · 无需密钥</option><option value="deepseek">DeepSeek</option><option value="local">Ollama / 本地兼容服务</option><option value="custom">其他 OpenAI 兼容接口</option></select></label>
+<div id="fields">
+<label>接口地址 · Base URL<input id="base" spellcheck="false" autocomplete="off"></label>
+<label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅当前页面有效，本机接口可留空"></label>
+<label>模型 ID<input id="llm" list="available" autocomplete="off" placeholder="输入模型 ID 或从列表选取"></label><datalist id="available"></datalist>
+<label class="check"><input type="checkbox" id="useTools" checked>允许模型调用只读分析工具</label>
+<label class="check"><input type="checkbox" id="share">允许向该接口发送知识库检索摘录</label>
+<p>发送问题时会提交本轮及近期对话、当前样本和统计数据。密钥仅发往本机服务及指定接口，刷新即清除。外部模型可能计费。</p>
+<button id="connect">测试连接并获取模型</button>
+</div>
+<div id="status" role="status"></div><div class="row"><button id="forget">清除配置</button><button id="apply" class="solid">应用设置</button></div></dialog>
+<dialog id="library"><div class="row"><h3>本地知识库</h3><button class="close">关闭 ×</button></div>
+<p>内置项目手册与实验说明。将有权使用的 PDF、TXT 或 Markdown 文件放入 knowledge 文件夹，重启服务后检索。扫描件需先做 OCR。</p>
+<form id="search"><input id="query" placeholder="尝试输入「误报率」" required aria-label="检索关键词"><button class="solid">检索</button></form><div id="sources"></div></dialog>
+<dialog id="picker"><div class="row"><h3>选择测试班次</h3><button class="close">关闭 ×</button></div>
+<form id="find"><input id="lookup" placeholder="输入样本编号" aria-label="样本编号"><select id="filter" aria-label="筛选班次"><option value="">全部记录</option><option>漏报</option><option>误报</option><option>命中</option><option>正确排除</option><option>特征异常</option></select></form><p>每条记录是一个班次，编号不表示时间顺序。</p><div id="records"></div></dialog>
+<script src="results.js"></script><script src="comparison.js"></script><script src="shap.js"></script><script src="app.js"></script><script src="mine.js"></script>
+</body></html>

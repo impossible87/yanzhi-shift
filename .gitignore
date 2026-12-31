@@ -3,3 +3,7 @@ __pycache__/
 screened.csv
 *.pyc
 local/
+knowledge/
+.env*
+*.log
+node_modules/
