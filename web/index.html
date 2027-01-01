@@ -20,8 +20,13 @@
 <h2>矿震风险<br>分析平台<span>.</span></h2>
 <p>从历史班次追溯一次漏报，<br>比较模型判断与预警阈值的影响。</p>
 <div class="links"><a class="cta" href="#analysis">开始分析 <span>→</span></a><a href="#mine">探索三维矿山 ↗</a></div></div>
-<div class="minecopy"><div class="kicker">EQUIPMENT　/　01</div><h2>综采工作面</h2>
-<div id="parts" aria-label="选择部件"><button data-part="0">采煤机机身</button><button data-part="1">液压支架</button><button data-part="2">刮板输送机</button><button data-part="3">截割滚筒</button></div><p id="partInfo"></p></div>
+<div class="minecopy"><div class="kicker">02　 /　EQUIPMENT</div><h2>综采工作面</h2>
+<div id="parts" aria-label="选择部件"><button data-part="0">采煤机机身</button><button data-part="1">液压支架</button><button data-part="2">刮板输送机</button><button data-part="3">截割滚筒</button></div><p id="partInfo"></p><small class="scaleNote">教学模型 · 拆解距离仅作示意</small></div>
+<div id="angles" aria-label="设备视角">
+ <button data-viewpoint="0" aria-pressed="true">轴测</button><button data-viewpoint="1" aria-pressed="false">正视</button><button data-viewpoint="2" aria-pressed="false">俯视</button>
+ <button id="spin" aria-pressed="false">滚筒转动</button>
+ <button id="orbit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M16 6c9 2 8 11-4 11S-2 7 9 6m-4-3 4 3-4 3M12 4v16"/></svg>环视</button>
+</div>
 <div id="rig"><img src="rig.webp" alt="双滚筒采煤机与液压支架示意"><canvas aria-label="三维教学模型，拖动旋转"></canvas>
 <div id="pins" aria-hidden="true"></div></div>
 <div class="caption">地形示意</div>
@@ -35,18 +40,26 @@
 <div class="rigTools"><button id="explode">拆解演示</button><input type="range" id="spread" aria-label="部件分离程度" min="0" max="100" value="0"><output for="spread" id="amount">0%</output><button id="isolate" aria-pressed="false">单独查看</button><button id="homeView">复位 ↺</button></div></div>
 </div>
 <div class="portals"><a href="#analysis"><svg viewBox="0 0 24 24"><path d="M3 20V4M3 20H22M6 15L10 9L14 12L21 4M16 4H21V9"/></svg><div><b>科研分析</b><p>对比模型表现，检验筛查阈值</p></div><span>↗</span></a><a href="#mine"><svg viewBox="0 0 24 24"><path d="M12 2L22 8V17L12 22L2 17V8ZM2 8L12 13L22 8M12 13V22M7 5L17 10"/></svg><div><b>三维矿山</b><p>拆解设备，查看部件装配关系</p></div><span>↗</span></a><a href="#agent"><svg viewBox="0 0 24 24"><path d="M2 12H5L8 5L12 21L16 3L19 12H22"/></svg><div><b>AI 智能体</b><p>复核预测依据，检索相关文献</p></div><span>↗</span></a></div></div><div id="desk" class="page">
-<div class="intro row"><div><p class="eyebrow">SEISMIC DATA　/　UCI 266</p><h2 id="deskTitle">科研分析</h2></div>
+<div class="intro row"><div><p class="eyebrow">01　 /　MODEL REVIEW</p><h2 id="deskTitle">科研分析</h2></div>
 <div class="actions"><a href="lab.html" target="_blank" rel="noopener">模型回测 ↗</a><button id="selectCase">选择班次 <b id="selected"></b> ⌄</button><button id="report" class="solid"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出报告</button></div></div>
 <div class="layout">
 <div class="left">
 <section class="hero">
-<div class="heroText"><div class="eyebrow">长壁工作面　 /　<span id="shift"></span></div>
+<div class="heroText"><div class="eyebrow">班次复核　/　<span id="shift"></span></div>
 <div class="value"><b id="score"></b><span id="verdict"></span></div>
 <div id="difference"></div><p id="truth"></p></div>
-<div class="caseSummary"><div class="eyebrow">模型分数　/　当前班次</div><div id="scores"></div><a href="#agent">向岩知助手提问 →</a></div></section>
+<div class="profile">
+  <div class="row"><strong>样本分数</strong><span id="probe"></span></div>
+  <div id="strip"><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".54"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path id="area" fill="url(#fade)"/><path id="trace" fill="none" vector-effect="non-scaling-stroke" stroke="currentColor" stroke-width="2" pathLength="1"/>
+  </svg><i id="reference"></i><div id="points"></div></div>
+  <div class="row foot"><span id="interval"></span><span id="baseline"></span></div>
+ </div>
+<div class="caseSummary"><div class="eyebrow">切换模型 · 当前班次分数</div><div id="scores"></div><a href="#agent">向岩知助手提问 →</a></div></section>
 <section class="metrics" id="facts"></section>
 <section class="panel">
-<div class="row"><h3>风险分布</h3><select id="model" aria-label="分类模型"><option value="2">XGBoost</option><option value="1">随机森林</option><option value="0">逻辑回归</option></select></div>
+<div class="row"><h3>分数分布与阈值</h3><select id="model" aria-label="分类模型"><option value="2">XGBoost</option><option value="1">随机森林</option><option value="0">逻辑回归</option></select></div>
 <div class="desc">516 条测试记录，蓝线为当前分数　 <span class="legend"><i></i>未发生　<i></i>发生高能矿震</span></div>
 <div id="plot"><div id="hist"></div><div id="sampleMark"></div><div id="cutMark"></div></div>
 <div class="axis"><span>0</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span></div>
@@ -55,17 +68,20 @@
 <div class="trialDelta"><div id="tradeoff" aria-live="polite"></div><div><button id="down" aria-label="降低阈值 0.01">−</button><button id="up" aria-label="提高阈值 0.01">＋</button></div></div>
 </section>
 <section class="panel" id="explanation">
-<div class="row"><h3>单条预测解释</h3><span class="pill">XGBoost · TreeSHAP</span></div>
+<div class="row"><h3>哪些特征影响了分数？</h3><span class="pill">XGBoost · TreeSHAP</span></div>
 <p class="desc" id="why"></p><div id="shap"></div>
 <details><summary>查看全部特征与贡献值</summary><div id="all"></div></details>
 </section>
 </div>
 </div>
-<div class="agentGrid"><div class="rail"><div class="eyebrow">当前班次</div><h3 id="caseTitle"></h3><dl id="caseText"></dl><a href="#analysis">返回模型分析 ↗</a><hr><button id="kb"><svg viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>本地知识库 <span>↗</span></button></div><aside>
+<div class="agentGrid"><div class="rail"><div class="folio"><div class="eyebrow">班次档案　/　UCI 266</div><h3 id="caseTitle"></h3><div id="caseResult"></div></div><dl id="caseText"></dl><a href="#analysis">调整阈值 ↗</a><hr><button id="kb"><svg viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>本地知识库 <span>↗</span></button><p>检索监测论文、规程导读与实验记录，核对资料出处。</p></div><aside>
 <div class="agentTop row"><button id="configure"></button><span id="ctx"></span><button id="clear">＋ 新对话</button></div>
-<div id="welcome"><svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><path d="M1 23 13 4h8L9 23zM12 23 23 6l12 17h-9l-3-5-3 5zM1 26h34l-4 6H5z"/></svg><h3>想从哪里开始复核？</h3><p id="opening"></p></div>
+<div id="welcome">
+ <svg id="strata" viewBox="0 0 400 104" aria-hidden="true" fill="none" stroke="currentColor"></svg>
+ <h3 id="questionTitle"></h3><p id="opening"></p>
+</div>
 <div id="chat" role="log" aria-live="polite"></div>
-<div class="composer"><div id="suggestions"></div><form id="ask"><textarea id="question" aria-label="分析问题" maxlength="1600" placeholder="询问当前班次、模型表现或阈值变化…" rows="3"></textarea>
+<div class="composer"><div id="suggestions"></div><form id="ask"><textarea id="question" aria-label="分析问题" maxlength="1600" placeholder="询问当前班次、模型表现或阈值变化…" rows="2"></textarea>
 <div class="row"><small id="state"></small><button id="send" class="solid" type="submit">发送　↑</button></div></form></div>
 </aside></div></div><footer>历史回测 · 分数未经概率校准，仅供研究　 /　<a href="https://doi.org/10.24432/C5W902">UCI seismic-bumps</a> · <a href="https://github.com/impossible87/yanzhi-shift">项目说明 ↗</a></footer>
 </main>

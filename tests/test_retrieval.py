@@ -20,6 +20,17 @@ class RetrievalTests(unittest.TestCase):
             self.assertTrue(any("小波" in h['text'] for h in hits))
             self.assertEqual(yz.search_safety_knowledge("   "), [])
 
+    def test_hybrid_prefers_evidence_to_readme_example(self):
+        docs=[dict(source='README.md',text='query'),dict(source='paper.md',text='evidence')]
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        tfidf=TfidfVectorizer()
+        library=(docs,tfidf,tfidf.fit_transform([d['text'] for d in docs]))
+        np=retrieval.np
+        with patch.object(retrieval,'index',return_value=np.array([[1.,0.],[.9,.436]])), \
+             patch.object(retrieval,'embed',return_value=np.array([[1.,0.]])):
+            hits=retrieval.retrieve('query',library)
+            self.assertEqual(hits[0]['source'],'paper.md')
+
     def test_research_separate_from_test_set(self):
         note = next(retrieval.notes())
         with patch.dict(yz.TOOLS,search_safety_knowledge=lambda query:[note]):

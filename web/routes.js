@@ -13,7 +13,7 @@ for(const b of $('parts').children)b.onclick=()=>selectPart(b);
 selectPart($('parts').firstElementChild);
 function rigHint(){
   document.body.classList.toggle('interactive',$('rig').classList.contains('ready'));
-  $('hint').textContent=$('rig').classList.contains('ready')?'拖动旋转 · 点选部件 · 拖动滑杆拆解':'当前显示设备预览图。交互视图需本地服务和 WebGL 2。';
+  $('hint').textContent=$('rig').classList.contains('ready')?'拖动旋转 · 滚轮或双指缩放 · 点选部件':'当前显示设备预览图。交互视图需本地服务和 WebGL 2。';
 }
 new MutationObserver(rigHint).observe($('rig'),{attributes:true,attributeFilter:['class']});
 rigHint();
@@ -27,6 +27,7 @@ function route(){
     else link.removeAttribute('aria-current');
   }
   document.title='岩知 · '+({home:'矿震风险分析平台',mine:'综采工作面拆解',analysis:'科研分析',agent:'AI 智能体'})[view];
+  document.querySelector('.intro .eyebrow').textContent=view==='agent'?'03　 /　RESEARCH ASSISTANT':'01　 /　MODEL REVIEW';
   $('deskTitle').textContent=view==='agent'?'AI 智能体':'科研分析';
   if(!loaded && location.protocol!=='file:' && view==='mine'){
     loaded=true;

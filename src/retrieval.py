@@ -108,6 +108,11 @@ def retrieve(query, library):
         scores=.7*dense+.3*np.minimum(1,words*2)
         scores+=np.array([.04 if "title" in d else 0. for d in docs])
         valid=((words>.065)&(dense>.35))|(dense>.57)
+        # README examples repeat the exact queries. Prefer primary material
+        # when a relevant source also matches, without suppressing setup help.
+        manual=np.array([d['source']=='README.md' for d in docs])
+        if np.any(valid & ~manual & (scores>=.34)):
+            scores[manual]*=.55
         valid &= scores >= max(.34, float(scores.max())*.66)
         method='Qwen3 + TF-IDF'
     except (httpx.HTTPError,ValueError,KeyError,OSError):

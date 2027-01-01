@@ -29,19 +29,75 @@ function metrics(group,values){
     cell.append(label);b.textContent=value;cell.append(b);$(group).append(cell);
   }
 }
+// Keep the backdrop stable while inspecting neighboring test rows.
+let windowRows=[], stripModel=-1;
+function showSample(r){
+  sample=r;render();why();newChat();
+}
+function plotScores(){
+  const score=r=>r['score'+model];
+  const probe=r=>$('probe').textContent='#'+r.id+'   '+score(r).toFixed(4)+' · '+classify(r,model,threshold);
+  const outside=!windowRows.includes(sample);
+  if(outside||stripModel!==model){
+    stripModel=model;
+    if(outside){
+      const start=Math.max(0,Math.min(rows.length-33,rows.indexOf(sample)-16));
+      windowRows=rows.slice(start,start+33);
+    }
+    const x=i=>400*i/(windowRows.length-1);
+    const path=windowRows.map((r,i)=>(i?'L':'M')+x(i)+' '+(100-score(r)*100)).join('');
+    $('trace').setAttribute('d',path);
+    $('area').setAttribute('d',path+'V100H0Z');
+    $('interval').textContent='#'+windowRows[0].id+' – #'+windowRows.at(-1).id+' · 按编号';
+    $('points').replaceChildren(...windowRows.map((r,i)=>{
+      const b=document.createElement('button');
+      b.style.left=x(i)/4+'%';b.style.setProperty('--level',100-score(r)*100+'%');
+      b.setAttribute('aria-label','选择班次 '+r.id+'，分数 '+score(r).toFixed(4));
+      b.onfocus=b.onpointerenter=()=>probe(r);
+      b.onblur=b.onpointerleave=()=>probe(sample);
+      b.onclick=()=>showSample(r);
+      b.onkeydown=e=>{
+        if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+        e.preventDefault();
+        $('points').children[i+(e.key==='ArrowRight'?1:-1)]?.focus();
+      };
+      return b;
+    }));
+  }
+  probe(sample);
+  $('reference').style.top=100-threshold*100+'%';
+  $('baseline').textContent='阈值 '+threshold.toFixed(2);
+  [...$('points').children].forEach((b,i)=>{
+    const current=windowRows[i]===sample;
+    b.setAttribute('aria-pressed',current);b.tabIndex=current?0:-1;
+  });
+}
 function render(){
   const s=sample['score'+model],delta=s-threshold;
-  $('scores').innerHTML=DATA.models.map((m,i)=>{
+  plotScores();
+  DATA.models.forEach((m,i)=>{
     const value=sample['score'+i];
-    return '<div class="scoreLine '+(i===model?'chosen':'')+'"><span>'+m.name+'</span><i><b style="width:'+value*100+'%"></b></i><em>'+value.toFixed(4)+'</em></div>';
-  }).join('');
+    let b=$('scores').children[i];
+    if(!b){
+      b=document.createElement('button');b.className='scoreLine';
+      b.innerHTML='<span>'+m.name+'</span><i><b></b></i><em></em>';
+      b.onclick=()=>{if(model!==i){$('model').value=i;chooseModel()}};
+      $('scores').append(b);
+    }
+    b.classList.toggle('chosen',i===model);
+    b.setAttribute('aria-pressed',i===model);
+    b.querySelector('b').style.transform='scaleX('+value+')';
+    b.querySelector('em').textContent=value.toFixed(4);
+  });
   $('caseText').innerHTML=[['当前模型',name()],['风险分数',s.toFixed(4)],['筛查阈值',threshold.toFixed(2)],['复核结果',classify(sample,model,threshold)]]
     .map(([term,value])=>'<div><dt>'+term+'</dt><dd>'+value+'</dd></div>').join('');
+  $('caseResult').textContent=classify(sample,model,threshold)+'  /  '+(sample.shift==='W'?'采煤班':'准备班');
   $('caseTitle').textContent='班次 #'+sample.id;
   $('selected').textContent='#'+sample.id;
   $('shift').textContent=(sample.shift==='W'?'采煤班':'准备班')+'  #'+sample.id;
   $('score').textContent=s.toFixed(4);
   $('verdict').textContent=classify(sample,model,threshold);
+  $('verdict').classList.toggle('hit',sample.actual===Number(s>=threshold));
   $('truth').textContent='下一班实况 · '+actual(sample);
   $('difference').textContent=name()+' 分数　'+(delta>=0?'高于或等于':'低于')+'阈值'+(delta?' '+Math.abs(delta).toFixed(4):'');
   $('ctx').textContent='#'+sample.id+' · '+name()+' / '+threshold.toFixed(2);
@@ -54,6 +110,8 @@ function render(){
   const diff=v=>v===0?'不变':(v>0?'增加 ':'减少 ')+Math.abs(v)+' 次';
   $('tradeoff').textContent=threshold===base?'当前为验证阈值，可按 0.01 微调':
     '较 '+base.toFixed(2)+'，漏报'+diff(c.fn-original.fn)+'，误报'+diff(c.fp-original.fp);
+  $('hist').querySelectorAll('div').forEach((b,i)=>b.classList.toggle('screened',i/40>=threshold));
+  $('threshold').style.setProperty('--filled',threshold*100+'%');
   $('cutMark').style.left=threshold*100+'%';$('sampleMark').style.left=s*100+'%';
 }
 function histogram(){
@@ -106,7 +164,7 @@ function fill(){
   for(const r of found){
     const b=document.createElement('button');
     b.textContent='#'+r.id+'　'+r['score'+model].toFixed(4)+'　'+classify(r,model,threshold)+(r.unusual?' · 特征异常':'');
-    b.onclick=()=>{sample=r;$('picker').close();render();why();newChat()};
+    b.onclick=()=>{$('picker').close();windowRows=[];showSample(r)};
     $('records').append(b);
   }
   if(!found.length)$('records').textContent='当前筛选中没有匹配的测试记录。';
@@ -288,7 +346,12 @@ $('reader').addEventListener('close',()=>{
 function newChat(){
   epoch++;history=[];$('chat').replaceChildren();
   $('welcome').hidden=false;
-  $('opening').textContent=sample.actual?'下一班发生了高能矿震。可查看哪些特征影响了模型判断。':'下一班未发生高能矿震。可比较不同模型的判断。';
+  const gap=sample['score'+model]-threshold;
+  const questions={'漏报':'为什么会漏报？','命中':'哪些特征支持了这次判断？','误报':'为什么会误报？','正确排除':'为什么没有触发提示？'};
+  $('questionTitle').textContent='班次 #'+sample.id+' '+questions[classify(sample,model,threshold)];
+  $('opening').textContent=name()+' 分数'+(gap<0?'低于':gap>0?'高于':'等于')+'阈值'+(gap?' '+Math.abs(gap).toFixed(4):'')+'，下一班'+actual(sample)+'。';
+  $('suggestions').children[0].querySelector('span').textContent=model===2?'解释 SHAP 贡献':'解释 XGBoost 分数';
+  $('suggestions').children[1].disabled=threshold===0;
   $('chat').scrollTop=0;
 }
 $('clear').onclick=newChat;
@@ -308,7 +371,14 @@ async function send(q){
     YZ.comparison(box,DATA.models,MEANS);return;
   }
   const findDocs=local&&(/资料|知识库|文献|论文|地压|微震|施工|规程|瓦斯|小波|原理|是什么|区别|声发射|精确率|平均精度/.test(q)||offline(q).startsWith('本地模式支持'));
-  if(offlineMode&&!findDocs){message('assistant',offline(q),'本地分析 · 规则匹配');return}
+  if(offlineMode&&!findDocs){
+    const node=message('assistant',offline(q),'班次复核 · 本地计算');
+    if(/SHAP|贡献|解释/i.test(q)&&!/阈值|调到/.test(q)){
+      const plot=$('shap').cloneNode(true);
+      plot.removeAttribute('id');plot.className='answerChart';node.append(plot);
+    }
+    return;
+  }
   busy=true;$('send').disabled=true;
   const wait=message('assistant',offlineMode?'正在检索本地资料…':'正在核对数据与证据…');
   wait.classList.add('thinking');
@@ -337,7 +407,10 @@ async function send(q){
 $('ask').onsubmit=e=>{e.preventDefault();send($('question').value.trim())};
 $('question').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('ask').requestSubmit()}};
 for(const prompt of ['解释 SHAP 贡献','阈值降低 0.01','比较三个模型','查看异常样本','矿震与冲击地压的区别']){
-  const b=document.createElement('button');b.textContent=prompt;
+  const b=document.createElement('button');
+  const paths=['M4 6h10m4 0h2M4 12h3m4 0h9M4 18h7m4 0h5M14 3v6M7 9v6m4 0v6','M3 12h18M6 8l4-5 4 5m-4-5v5m4 8v5m-4-4 4 4 4-4','M4 19V9h3v10zM11 19V4h3v15zM18 19v-6h3v6z','M2 12h5l3-8 4 16 3-8h5','M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15'];
+  const i=$('suggestions').childElementCount;
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i]+'"/></svg><span>'+prompt+'</span>';
   b.onclick=()=>send(prompt.startsWith('阈值')?'阈值调到 '+Math.max(0,threshold-.01).toFixed(2)+' 会怎样？':prompt);
   $('suggestions').append(b);
 }
@@ -351,4 +424,16 @@ $('report').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
   a.download='yanzhi-'+sample.id+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
+// Decorative strata, independent of the measured records.
+for(let i=0;i<22;i++){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  let d='';
+  for(let x=0;x<=400;x+=2){
+    const ridge=(a,w)=>Math.exp(-(((x-a)/w)**2));
+    const y=68+i*1.24-(56-i*1.6)*ridge(183+i*2,37+i*.6)-(26-i*.68)*ridge(248-i*2,29)
+      -12*ridge(113+i*2,24)+5*Math.sin(x*.04+i*.33)+2*Math.sin(x*.11-i*.13);
+    d+=(x?'L':'M')+x+' '+y.toFixed(1);
+  }
+  path.setAttribute('d',d);path.setAttribute('pathLength','1');$('strata').append(path);
+}
 apply(config);chooseModel();why();
