@@ -112,7 +112,7 @@ def library():
 @lru_cache(maxsize=1)
 def _build_index():
     docs = list(retrieval.notes())
-    for name in ("docs/guide.md", "docs/experiments.md", "README.md"):
+    for name in ("docs/guide.md", "docs/experiments.md", "docs/external-data.md", "docs/screening.md", "README.md"):
         docs.extend(chunks(name, (ROOT/name).read_text(encoding="utf-8-sig")))
     for path in sorted((ROOT/"knowledge").glob("*")):
         if not path.is_file() or path.is_symlink() or path.stat().st_size > 20_000_000:

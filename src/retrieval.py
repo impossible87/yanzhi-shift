@@ -108,6 +108,14 @@ def retrieve(query, library):
         scores=.7*dense+.3*np.minimum(1,words*2)
         scores+=np.array([.04 if "title" in d else 0. for d in docs])
         valid=((words>.065)&(dense>.35))|(dense>.57)
+        # Keep a literal technical term in a curated title even when its
+        # short query has little semantic context for the embedding model.
+        if len(query) >= 4:
+            exact = np.array(
+                [query.casefold() in d.get("title", "").casefold() for d in docs]
+            )
+            valid |= exact
+            scores[exact] = np.maximum(scores[exact], 0.7)
         # README examples repeat the exact queries. Prefer primary material
         # when a relevant source also matches, without suppressing setup help.
         manual=np.array([d['source']=='README.md' for d in docs])

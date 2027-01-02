@@ -20,7 +20,14 @@ rigHint();
 let loaded=false;
 function route(){
   const key=location.hash.slice(1);
-  const view=['analysis','agent','mine'].includes(key)?key:'home';
+  const research=['analysis','poland','transfer'].includes(key);
+  const view=research?'analysis':['agent','mine'].includes(key)?key:'home';
+  document.body.dataset.study=research?key:'';
+  for(const a of $('studyNav').children){
+    if(a.hash===location.hash)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  if(research && key!=='poland')studyView(key);
   document.body.dataset.view=view;
   for(const link of document.querySelectorAll('nav a')){
     if(link.hash==='#'+view)link.setAttribute('aria-current','page');

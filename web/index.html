@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>岩知 · 矿山安全分析工作台</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="pages.css"><link rel="stylesheet" href="answers.css"></head>
+<link rel="stylesheet" href="pages.css"><link rel="stylesheet" href="answers.css"><link rel="stylesheet" href="study.css"></head>
 <body data-view="home">
 <header><div class="wrap nav">
 <a class="brand" href="#home"><h1><svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><path d="M1 23 13 4h8L9 23zM12 23 23 6l12 17h-9l-3-5-3 5zM1 26h34l-4 6H5z"/></svg>岩知 <small>YANZHI</small></h1></a>
@@ -18,8 +18,8 @@
 <div class="lead">
 <div class="kicker">MINE SEISMIC ANALYSIS</div>
 <h2>矿震风险<br>分析平台<span>.</span></h2>
-<p>从历史班次追溯一次漏报，<br>比较模型判断与预警阈值的影响。</p>
-<div class="links"><a class="cta" href="#analysis">开始分析 <span>→</span></a><a href="#mine">探索三维矿山 ↗</a></div></div>
+<p>从美国煤矿的时间回测出发，<br>回到波兰矿区，检验模型能否迁移。</p>
+<div class="links"><a class="cta" href="#analysis">美国矿区回测 <span>→</span></a><a href="#mine">探索三维矿山 ↗</a></div></div>
 <div class="minecopy"><div class="kicker">02　 /　EQUIPMENT</div><h2>综采工作面</h2>
 <div id="parts" aria-label="选择部件"><button data-part="0">采煤机机身</button><button data-part="1">液压支架</button><button data-part="2">刮板输送机</button><button data-part="3">截割滚筒</button></div><p id="partInfo"></p><small class="scaleNote">教学模型 · 拆解距离仅作示意</small></div>
 <div id="angles" aria-label="设备视角">
@@ -31,17 +31,19 @@
 <div id="pins" aria-hidden="true"></div></div>
 <div class="caption">地形示意</div>
 <div id="trial">
-  <div class="row"><strong>班次 #1738</strong><span>XGBoost · 阈值试算</span></div>
+  <div class="row"><strong>波兰 · #1738</strong><span>XGBoost · 阈值试算</span></div>
   <div class="trialOptions" aria-label="试算阈值"><button data-trial="0.26">0.26　验证阈值</button><button data-trial="0.25">0.25　降低 0.01</button></div>
   <div id="outcome" aria-live="polite"></div>
-  <button id="trialGo">带入科研分析 <span>→</span></button>
+  <button id="trialGo">复核波兰班次 <span>→</span></button>
 </div>
 <div class="viewer"><p id="hint" role="status">设备预览</p>
 <div class="rigTools"><button id="explode">拆解演示</button><input type="range" id="spread" aria-label="部件分离程度" min="0" max="100" value="0"><output for="spread" id="amount">0%</output><button id="isolate" aria-pressed="false">单独查看</button><button id="homeView">复位 ↺</button></div></div>
 </div>
-<div class="portals"><a href="#analysis"><svg viewBox="0 0 24 24"><path d="M3 20V4M3 20H22M6 15L10 9L14 12L21 4M16 4H21V9"/></svg><div><b>科研分析</b><p>对比模型表现，检验筛查阈值</p></div><span>↗</span></a><a href="#mine"><svg viewBox="0 0 24 24"><path d="M12 2L22 8V17L12 22L2 17V8ZM2 8L12 13L22 8M12 13V22M7 5L17 10"/></svg><div><b>三维矿山</b><p>拆解设备，查看部件装配关系</p></div><span>↗</span></a><a href="#agent"><svg viewBox="0 0 24 24"><path d="M2 12H5L8 5L12 21L16 3L19 12H22"/></svg><div><b>AI 智能体</b><p>复核预测依据，检索相关文献</p></div><span>↗</span></a></div></div><div id="desk" class="page">
+<div class="portals"><a href="#analysis"><svg viewBox="0 0 24 24"><path d="M3 20V4M3 20H22M6 15L10 9L14 12L21 4M16 4H21V9"/></svg><div><b>科研分析</b><p>时间回测、班次复核与跨矿对照</p></div><span>↗</span></a><a href="#mine"><svg viewBox="0 0 24 24"><path d="M12 2L22 8V17L12 22L2 17V8ZM2 8L12 13L22 8M12 13V22M7 5L17 10"/></svg><div><b>三维矿山</b><p>拆解设备，查看部件装配关系</p></div><span>↗</span></a><a href="#agent"><svg viewBox="0 0 24 24"><path d="M2 12H5L8 5L12 21L16 3L19 12H22"/></svg><div><b>AI 智能体</b><p>复核预测依据，检索相关文献</p></div><span>↗</span></a></div></div><div id="desk" class="page">
 <div class="intro row"><div><p class="eyebrow">01　 /　MODEL REVIEW</p><h2 id="deskTitle">科研分析</h2></div>
-<div class="actions"><a href="lab.html" target="_blank" rel="noopener">模型回测 ↗</a><button id="selectCase">选择班次 <b id="selected"></b> ⌄</button><button id="report" class="solid"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出报告</button></div></div>
+<div id="studyNav" aria-label="科研分析视图"><a href="#analysis">美国时间回测</a><a href="#poland">波兰班次复核</a><a href="#transfer">跨矿对照</a></div></div>
+<section id="study"></section>
+<div class="row caseActions"><span>波兰矿区　/　UCI 266</span><div class="actions"><a href="lab.html" target="_blank" rel="noopener">模型回测 ↗</a><button id="selectCase">选择班次 <b id="selected"></b> ⌄</button><button id="report" class="solid"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出报告</button></div></div>
 <div class="layout">
 <div class="left">
 <section class="hero">
@@ -74,7 +76,7 @@
 </section>
 </div>
 </div>
-<div class="agentGrid"><div class="rail"><div class="folio"><div class="eyebrow">班次档案　/　UCI 266</div><h3 id="caseTitle"></h3><div id="caseResult"></div></div><dl id="caseText"></dl><a href="#analysis">调整阈值 ↗</a><hr><button id="kb"><svg viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>本地知识库 <span>↗</span></button><p>检索监测论文、规程导读与实验记录，核对资料出处。</p></div><aside>
+<div class="agentGrid"><div class="rail"><div class="folio"><div class="eyebrow">班次档案　/　UCI 266</div><h3 id="caseTitle"></h3><div id="caseResult"></div></div><dl id="caseText"></dl><a href="#poland">调整阈值 ↗</a><hr><button id="crossQuestion">为什么两个矿区差距大？</button><button id="kb"><svg viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>本地知识库 <span>↗</span></button><p>检索监测论文、规程导读与实验记录，核对资料出处。</p></div><aside>
 <div class="agentTop row"><button id="configure"></button><span id="ctx"></span><button id="clear">＋ 新对话</button></div>
 <div id="welcome">
  <svg id="strata" viewBox="0 0 400 104" aria-hidden="true" fill="none" stroke="currentColor"></svg>
@@ -83,7 +85,7 @@
 <div id="chat" role="log" aria-live="polite"></div>
 <div class="composer"><div id="suggestions"></div><form id="ask"><textarea id="question" aria-label="分析问题" maxlength="1600" placeholder="询问当前班次、模型表现或阈值变化…" rows="2"></textarea>
 <div class="row"><small id="state"></small><button id="send" class="solid" type="submit">发送　↑</button></div></form></div>
-</aside></div></div><footer>历史回测 · 分数未经概率校准，仅供研究　 /　<a href="https://doi.org/10.24432/C5W902">UCI seismic-bumps</a> · <a href="https://github.com/impossible87/yanzhi-shift">项目说明 ↗</a></footer>
+</aside></div></div><footer>历史回测 · 分数未经概率校准，仅供研究　 /　<a href="https://github.com/niosh-mining/elkcreek">Elk Creek</a> · <a href="https://doi.org/10.24432/C5W902">UCI seismic-bumps</a> · <a href="https://github.com/impossible87/yanzhi-shift">项目说明 ↗</a></footer>
 </main>
 <dialog id="reader" aria-labelledby="readingTitle"><div class="row"><h3 id="readingTitle">回答详情</h3><button class="close">关闭 ×</button></div><div id="reading"></div></dialog>
 <dialog id="config" aria-labelledby="configTitle"><div class="row"><h3 id="configTitle">模型连接</h3><button class="close" aria-label="关闭">×</button></div>
@@ -107,5 +109,5 @@
 <form id="search"><input id="query" placeholder="尝试输入「误报率」" required aria-label="检索关键词"><button class="solid">检索</button></form><div id="sources"></div><details class="kbHelp"><summary>怎样补充资料？</summary><p>将有权使用的 Markdown、文本 PDF 或 TXT 放到项目根目录的 knowledge 文件夹，再重启服务。一个文件一个主题，保留作者、年份、版本、DOI 和页码。扫描件需先做 OCR。向量由本机 Ollama 计算。</p></details></dialog>
 <dialog id="picker"><div class="row"><h3>选择测试班次</h3><button class="close">关闭 ×</button></div>
 <form id="find"><input id="lookup" placeholder="输入样本编号" aria-label="样本编号"><select id="filter" aria-label="筛选班次"><option value="">全部记录</option><option>漏报</option><option>误报</option><option>命中</option><option>正确排除</option><option>特征异常</option></select></form><p>每条记录是一个班次，编号不表示时间顺序。</p><div id="records"></div></dialog>
-<script src="../data/results.js"></script><script src="../data/comparison.js"></script><script src="../data/shap.js"></script><script src="answers.js"></script><script src="app.js"></script><script src="routes.js"></script>
+<script src="../data/results.js"></script><script src="../data/comparison.js"></script><script src="../data/shap.js"></script><script src="answers.js"></script><script src="app.js"></script><script src="../data/study.js"></script><script src="study.js"></script><script src="routes.js"></script>
 </body></html>

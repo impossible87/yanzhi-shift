@@ -14,7 +14,7 @@
 
 ## 本地知识库与 RAG
 
-内置 docs/guide.md 与 README.md。可在仓库根目录创建 knowledge 文件夹，放入有使用权的 UTF-8 TXT、Markdown 或文本 PDF。仅扫描该目录第一层，单文件上限 20 MB，PDF 最多前 300 页，纯文本前 50 万字符。扫描件请先 OCR。更新后重启。知识库和本地配置被忽略，切勿强制提交私有文件。
+内置 docs/knowledge/ 下的 24 篇导读、docs/guide.md、docs/experiments.md、docs/external-data.md、docs/screening.md 与 README.md。可在仓库根目录创建 knowledge 文件夹，放入有使用权的 UTF-8 TXT、Markdown 或文本 PDF。仅扫描该目录第一层，单文件上限 20 MB，PDF 最多前 300 页，纯文本前 50 万字符。扫描件请先 OCR。更新后重启。私有知识库和本地配置被忽略，切勿强制提交私有文件。
 
 优先使用本机 Qwen3 Embedding 与字符 2–4 gram TF-IDF 混合检索，Ollama 不可用时退回关键词。PDF 和普通文本按 420 字、70 字重叠切分，跳过可识别的文末书目；内置导读按整篇索引。返回最多三份不同文件中的片段、文件名和可用页码。没有内置法规全文库，不核定现行法规。只在「AI 智能体 → 检索本地知识库」中检索不调用外部服务。要用检索增强问答，需同时启用工具和「启用 RAG，将检索摘录与来源发送给所选模型」。模型可能收到文件名和原文片段，请先确认资料可分享。MCP 客户端独立于网页开关，请自行限制其文档访问权限。
 

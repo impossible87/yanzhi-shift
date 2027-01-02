@@ -1,0 +1,71 @@
+#study{border:0;background:transparent}
+body:not([data-view=analysis]) #studyNav,body:not([data-study=poland]) #desk .layout,
+body[data-study=analysis] .caseActions,body[data-study=transfer] .caseActions,
+body[data-study=poland] #study,body[data-view=agent] #study{display:none}
+.caseActions{margin:0 0 18px;color:var(--steel)}
+#studyNav,.fieldInputs,#eLine,.fieldKey{display:flex;align-items:center;gap:8px}
+#studyNav{padding:4px;border:1px solid var(--edge);border-radius:13px;background:var(--paper)}
+#studyNav a{text-decoration:none;padding:8px 16px;border-radius:9px;font-weight:600}
+#studyNav a[aria-current]{background:var(--ink);color:var(--paper)}
+#crossQuestion{width:100%;margin-bottom:10px;background:var(--pale);color:var(--burnt);border-color:var(--line)}
+.fieldHead,.studyPanel{padding:var(--pad);border-radius:var(--r);margin-bottom:16px}
+.fieldHead{display:grid;grid-template-columns:1.15fr 1fr;gap:6%;align-items:center;color:var(--snow);background:linear-gradient(90deg,var(--night),var(--depth)),url(relief.webp) center/cover,var(--night);background-blend-mode:normal,soft-light,normal}
+.fieldHead small{font:600 12px var(--mono);color:var(--ice);letter-spacing:1.4px}
+.fieldHead h2{font-size:clamp(23px,2vw,32px);margin:10px 0}
+.fieldHead p{color:var(--mist);line-height:1.8;max-width:38em}
+.fieldInputs{margin-top:20px;flex-wrap:wrap}
+.fieldInputs select,#eReset{font-size:13px;background:var(--coal-edge);border-color:var(--metal);color:var(--snow)}
+#cut{color:var(--ice);font:600 19px var(--mono);margin-right:auto}
+#eRange{width:100%;accent-color:var(--accent);padding:0;margin:22px 0;background:transparent}
+#eLine{justify-content:space-between;color:var(--mist);font-size:13px}
+#eLine b{display:block;color:var(--paper);font-size:clamp(21px,2.2vw,34px);line-height:1.5}
+#eLine span:first-child b{color:var(--ice)}
+.studyPanel{background:var(--paper);border:1px solid var(--line)}
+.studyPanel p{color:var(--steel);margin:6px 0 15px}
+.studyPanel a{color:var(--burnt);font-weight:600;text-decoration:none}
+#eBars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+#eBars button{display:flex;flex-direction:column;border:1px solid transparent;color:var(--steel);font:13px var(--mono);padding:9px 0;background:var(--wash)}
+#eBars button:is(:hover,[aria-pressed=true]){border-color:var(--accent);background:var(--pale)}
+#eBars i{display:flex;flex-direction:column-reverse;justify-content:flex-start;width:min(52%,68px);height:100px;gap:0}
+#eBars em,.fieldKey span:before{background:var(--ink)}
+#eBars em:nth-child(2),.fieldKey span:nth-child(2):before{background:var(--burnt)}
+#eBars em:nth-child(3),.fieldKey span:nth-child(3):before{background:var(--ice)}
+#eBars em:nth-child(4),.fieldKey span:nth-child(4):before{background:var(--haze)}
+.fieldKey{justify-content:center;gap:18px;font-size:13px;margin:14px auto}
+.fieldKey span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#monthStats,.fieldNote{padding:12px 16px;background:var(--wash);border-radius:10px}
+#monthStats{text-align:center}
+.studyScroll{overflow:auto;margin:12px 0 18px}
+.studyScroll table{width:100%;border-collapse:collapse;white-space:nowrap}
+.studyScroll :is(td,th){padding:12px;text-align:right;border-bottom:1px solid var(--line)}
+.studyScroll :is(td,th):first-child{text-align:left}
+.studyScroll th{color:var(--steel);font-weight:500}
+.studyScroll .chosen{color:var(--burnt);background:var(--pale);font-weight:bold}
+.prevalence div+div{margin-top:20px}
+.prevalence b{float:right;color:var(--ice);font-family:var(--mono)}
+.prevalence i{display:block;margin-top:10px;background:var(--metal)}
+.prevalence i:before{display:block;content:'';height:9px;background:var(--accent);width:var(--width)}
+@media(max-width:850px){
+ .fieldHead{grid-template-columns:1fr;gap:24px}
+ #desk .intro,.caseActions{align-items:flex-start;flex-direction:column}
+ #studyNav{width:100%;justify-content:space-between;gap:2px}
+ #studyNav a{flex:auto;text-align:center;padding:8px 2px;font-size:13px}
+ #eBars{gap:2px}#eBars button{font-size:10px}
+ #eBars strong{font-size:13px}.fieldKey{gap:9px;font-size:12px}
+ .fieldInputs select,#eReset{padding:8px 5px;font-size:12px}
+ .studyPanel,.fieldHead{padding:16px}
+ #study .row,.caseActions{flex-wrap:wrap;font-size:13px}
+ .studyScroll :is(td,th){padding:9px}
+ .studyScroll :is(td,th):first-child{position:sticky;left:0;background:var(--paper);border-right:1px solid var(--line)}
+ .studyScroll .chosen td:first-child{background:var(--pale)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #studyNav a,#eBars button{transition:background-color .16s,color .16s}
+ .prevalence i:before{animation:drawBar .38s ease-out;transform-origin:left}
+ @keyframes drawBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@media(max-width:860px){
+ .agentGrid .rail{flex-wrap:wrap;gap:10px}
+ .agentGrid .rail #crossQuestion{order:4;width:100%;margin:0}
+ .agentGrid .rail #kb{width:auto}
+}

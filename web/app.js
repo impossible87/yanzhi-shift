@@ -152,7 +152,7 @@ for(const b of options){
       n.textContent=value;col.append(title,n);$('outcome').append(col);
     }
     $('trialGo').onclick=()=>{
-      sample=demo;model=2;$('model').value='2';histogram();trialValue(t);why();location.hash='analysis';
+      sample=demo;model=2;$('model').value='2';histogram();trialValue(t);why();location.hash='poland';
     };
   };
 }
@@ -364,6 +364,14 @@ async function send(q){
   if(!q||busy)return;
   $('welcome').hidden=true;
   const request=epoch;message('user',q);$('question').value='';
+  if(/跨矿|跨区域|(?:美国|美矿|Elk Creek|两个矿区|两座矿|两矿|两个煤矿|两国|美波|波美).*(?:差|对比|比较|效果|迁移|精确率|表现)|(?:差距|比较|对比).*(?:美国|两矿|两个矿区)/i.test(q)){
+    message('assistant',crossSummary(),'跨矿对照 · 固定实验结果');
+    return;
+  }
+  if(/Elk[ -]?Creek|美国|美矿/i.test(q) && config.provider==='offline'){
+    message('assistant','美国 Elk Creek 独立回测使用最后 683 个窗口。单次能量超过 1 万 J 的有 515 个，XGBoost 在 0.40 阈值下命中 462 个、漏报 53 个、误报 121 个。精确率 79.25%，召回率 89.71%。\n\n本地班次工具只查询波兰样本。美国逐月结果和敏感性试验请看「科研分析 → 美国时间回测」。','美国时间回测 · 固定实验摘要');
+    return;
+  }
   const compareIntent=/比较.*模型|模型.*(比较|对比)|对比.*模型|三种模型|哪个模型/.test(q);
   const offlineMode=config.provider==='offline';
   if(offlineMode&&compareIntent){

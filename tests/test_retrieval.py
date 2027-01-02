@@ -10,8 +10,22 @@ import tools_yz as yz
 class RetrievalTests(unittest.TestCase):
     def test_reference_metadata(self):
         notes = list(retrieval.notes())
-        self.assertGreaterEqual(len(notes), 8)
+        self.assertGreaterEqual(len(notes), 24)
         self.assertTrue(all(d['url'].startswith('https://') and d['text'] for d in notes))
+
+    def test_exact_title_with_weak_embedding(self):
+        import numpy as np
+        from sklearn.feature_extraction.text import TfidfVectorizer
+
+        docs = list(retrieval.notes())
+        tfidf = TfidfVectorizer(analyzer="char", ngram_range=(2, 4))
+        library = docs, tfidf, tfidf.fit_transform(list(map(retrieval.describe, docs)))
+        with patch.object(
+            retrieval, "index", return_value=np.tile([0.0, 1.0], (len(docs), 1))
+        ), patch.object(retrieval, "embed", return_value=np.array([[1.0, 0.0]])):
+            hits = retrieval.retrieve("数据泄漏", library)
+            self.assertEqual([h["source"] for h in hits], ["20-数据泄漏.md"])
+            self.assertEqual(retrieval.retrieve("红外图像配准", library), [])
 
     def test_offline(self):
         with patch.object(retrieval, 'index', side_effect=OSError):
